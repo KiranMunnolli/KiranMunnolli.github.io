@@ -235,7 +235,24 @@ dialog::backdrop{background:#02061594;backdrop-filter:blur(9px)}
 .contact-actions :is(button,a):is(:hover,:focus-visible){outline:2px solid #aceaff;outline-offset:2px}
 .contact-actions button.done{color:#87ffcf;border-color:currentColor}
 .contact-feedback:not(:empty){display:block;margin-top:12px;color:#b9f4ea;font-size:14px}
-</style></head>
+
+
+/* Reserve the full row and move tiles without resizing the flex layout. */
+#rail{--zoom:1.48;--ease:cubic-bezier(.22,.84,.26,1.08);padding-right:calc(var(--large) - var(--small));touch-action:pan-y}
+@media(max-width:740px),(max-aspect-ratio:4/5){#rail{--zoom:1.39}}
+#rail .tile{width:var(--small);height:var(--small);transform-origin:top left;transform:translate3d(0,0,0) scale(1);transition:transform .4s var(--ease),filter .24s;user-select:none}
+#rail .tile.after{transform:translate3d(calc(var(--large) - var(--small)),0,0)}
+#rail .tile.floating{transform:translate3d(0,-7px,0) scale(var(--zoom));filter:brightness(1.06);z-index:3}
+#rail .tile:not(.floating):after{border-color:transparent;box-shadow:none}
+#rail .floating:after{border-color:#eef9ff;box-shadow:0 0 10px #9beaffaa,0 12px 28px #428ef966}
+#rail .tileLabel{transform-origin:top left;transform:scale(calc(1 / var(--zoom)));left:calc(100% + (var(--gap) + 3px) / var(--zoom));top:calc((var(--small) + 19px) / var(--zoom))}
+#rail .tile:not(.floating) .tileLabel{opacity:0;transition:none}
+html.booting,html.booting body{background:black;overflow:hidden}
+html.booting .background,html.booting .screen{visibility:hidden}
+html.booting.ready .background{visibility:visible}
+html.booting body > :not(.background):not(#introMask){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#introMask{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;background:transparent}
+</style><script>if((!location.hash||location.hash==="#home")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("booting");setTimeout(()=>document.documentElement.classList.remove("booting"),15000)}</script></head>
 <body>
 <div class="background" aria-hidden="true"><img id="sky" alt=""><div class="backdrop"></div><div class="shade"></div><canvas id="dust"></canvas></div>
 <div class="night-scene" hidden aria-hidden="true"><img alt=""><canvas></canvas></div>
@@ -4605,6 +4622,12 @@ tiles.forEach((tile,i)=>{
   tile.onfocus=()=>{if(i!==selected&&tile.matches(':focus-visible'))browse(i)};
 });
 const backdrop=$('.backdrop'),footer=$('footer');
+function floatTile(index){
+  tiles.forEach((tile,i)=>{
+    tile.classList.toggle('floating',i===index);
+    tile.classList.toggle('after',i>index);
+  });
+}
 function alignTiles(){
   const w=parseFloat(getComputedStyle(rail).columnGap);
   const unit=Math.min(...tiles.map(t=>t.offsetWidth))+w;
@@ -4629,6 +4652,7 @@ function showProject(p){
   document.body.dataset.game=p.key;
   document.body.style.setProperty('--theme',welcome?'#071931':p.key==='cat'?'#ffe8ce':'#040b18');
   tiles.forEach((t,i)=>{t.setAttribute('aria-pressed',i===selected);t.tabIndex=i===selected?0:-1});
+  floatTile(selected);
   rail.hidden=false;
   requestAnimationFrame(alignTiles);
   if(!welcome){backdrop.style.backgroundImage=picture(p.art);animate(backdrop,{opacity:.1,transform:'scale(1.09)'},650)}
@@ -4663,7 +4687,7 @@ function render(){
   if(['loopback','play'].includes(route)){location.replace('#arcade');return}
   const last=mode;
   if(dialog.open)dialog.close();profile(false);
-  rail.hidden=true;document.body.dataset.game='';
+  if(['experience','arcade','night-play'].includes(route))rail.hidden=true;document.body.dataset.game='';
   resetNight(route);
   if(route==='experience'){mode='experience';experience()}
   else if(route==='arcade'){mode=route;arcade()}
@@ -4708,13 +4732,44 @@ addEventListener('keydown',e=>{
   }
 });
 let swipe=null,swipedAt=-1000;
-rail.onpointerdown=e=>{swipe=e.clientX};
-rail.onpointerup=e=>{
-  if(swipe!==null&&Math.abs(e.clientX-swipe)>32){
-    swipedAt=performance.now();browse(selected+(e.clientX<swipe?1:-1));
-  }
-  swipe=null;
+let dragIndex=null;
+rail.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  swipe=e.clientX;
+  dragIndex=null;
 };
+function previewDrag(x){
+  const dx=swipe-x;
+  if(Math.abs(dx)<12 && dragIndex===null)return selected;
+  const unit=tiles[0].offsetWidth+parseFloat(getComputedStyle(rail).columnGap);
+  const steps=Math.abs(dx)<26?0:1+Math.floor((Math.abs(dx)-26)/unit);
+  return Math.max(0,Math.min(tiles.length-1,selected+Math.sign(dx)*steps));
+}
+rail.onpointermove=e=>{
+  if(!e.isPrimary)return;
+  if(swipe===null){
+    if(e.pointerType==='mouse'&&!e.buttons){
+      const tile=e.target.closest('.tile');
+      if(tile)floatTile(Number(tile.dataset.index));
+    }
+    return;
+  }
+  if(Math.abs(e.clientX-swipe)<10&&dragIndex===null)return;
+  if(dragIndex===null)rail.setPointerCapture(e.pointerId);
+  const next=previewDrag(e.clientX);
+  if(next!==dragIndex)floatTile(next);
+  dragIndex=next;
+};
+rail.onpointerleave=()=>{if(swipe===null)floatTile(selected)};
+rail.onpointercancel=()=>{swipe=dragIndex=null;floatTile(selected)};
+window.addEventListener('pointerup',e=>{
+  if(swipe===null||!e.isPrimary)return;
+  const next=previewDrag(e.clientX);
+  if(dragIndex!==null||next!==selected)swipedAt=performance.now();
+  swipe=dragIndex=null;
+  floatTile(next);
+  if(next!==selected)browse(next);
+},true);
 rail.addEventListener('click',e=>{if(performance.now()-swipedAt<180)e.stopImmediatePropagation()},true);
 render();
 const sky=$('#sky'),object=$('#object');
@@ -4737,9 +4792,10 @@ addEventListener('pointermove',e=>{
   if(reduced)return;
   tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;
 });
+let enteringUntil=0;
 function frame(ms){
   requestAnimationFrame(frame);
-  if(ms-lastTime<30||document.hidden)return;
+  if(ms<enteringUntil||ms-lastTime<30||document.hidden)return;
   lastTime=ms;
   if(mode==='night-play')return;
   rx+=(tx-rx)*.115;ry+=(ty-ry)*.115;
@@ -4755,6 +4811,96 @@ function frame(ms){
 }
 dust(0,0,0);requestAnimationFrame(frame);
 setTimeout(initModel,120);
+
+(function opening(){
+  const root=document.documentElement;
+  if(!root.classList.contains('booting'))return;
+  const layer=document.createElement('canvas');
+  layer.id='introMask';layer.setAttribute('aria-hidden','true');
+  document.body.append(layer);
+  const ctx=layer.getContext('2d');
+  if(!ctx){layer.remove();root.classList.remove('booting');return}
+  const events=new AbortController(),opts={signal:events.signal,capture:true};
+
+  let raf,ended=false;
+  function finish(){
+    if(ended)return;
+    ended=true;events.abort();cancelAnimationFrame(raf);clearTimeout(timeout);
+    root.classList.remove('booting');
+    layer.remove();root.classList.remove('ready');
+    if(!location.hash || location.hash==='#home'){
+      const screen=document.querySelector('.screen');
+      if(screen && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const apps=screen.querySelectorAll('#rail .tile');
+        const step=Math.min(32,210/Math.max(1,apps.length-1));
+        const offsets=Array.from(apps,app=>Math.max(0,innerWidth+24-app.getBoundingClientRect().left));
+        function enter(el,x,delay,duration){
+          if(!el)return;
+          el.animate([
+            {opacity:0,translate:x+'px 0px'},
+            {opacity:1,translate:'0px 0px'}
+          ],{delay,duration,fill:'backwards',easing:'cubic-bezier(.19,.76,.23,1)'});
+        }
+        enter(screen.querySelector('header'),0,0,450);
+        apps.forEach((app,i)=>app.animate([
+          {opacity:0,translate:offsets[i]+'px 8px'},
+          {opacity:1,translate:'18px -3px',offset:.78},
+          {opacity:1,translate:'0px 0px'}
+        ],{delay:i*step,duration:420,fill:'backwards',easing:'cubic-bezier(.2,.62,.35,1)'}));
+        enter(screen.querySelector('#content'),-24,180,640);
+        enter(screen.querySelector('#object'),0,90,700);
+        enter(screen.querySelector('footer'),0,280,490);
+        enteringUntil=performance.now()+Math.max(820,420+(apps.length-1)*step);
+      }
+    }
+  }
+  const timeout=setTimeout(finish,7100);
+  for(const event of ['pointerdown','keydown','wheel','hashchange','pagehide'])
+    window.addEventListener(event,finish,opts);
+  const start=performance.now();
+  function tick(now){
+    const ms=Math.max(0,now-start);
+    if(ms>=6300)return finish();
+
+    const w=layer.clientWidth,h=layer.clientHeight,d=Math.min(devicePixelRatio,2);
+    if(layer.width!==Math.round(w*d)||layer.height!==Math.round(h*d)){
+      layer.width=Math.round(w*d);layer.height=Math.round(h*d);
+    }
+    const phase=(time,length)=>Math.min(1,Math.max(0,(ms-time)/length));
+    const zoom=phase(5500,800)**3;
+    ctx.save();ctx.setTransform(d,0,0,d,0,0);
+    ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+    if(ms>1300 && ms<6300){
+      ctx.translate(w*.5,h*.57);
+      const size=Math.min(w*.39,h*.55)*(1+zoom*12);
+      ctx.font='900 '+size+'px Arial,sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      const color=ctx.createLinearGradient(0,-size*.36,0,size*.36);
+      color.addColorStop(0,'#374ba5');color.addColorStop(.56,'#ba7bea');color.addColorStop(1,'#ffb275');
+      ctx.strokeStyle=ctx.fillStyle=color;
+      ctx.globalAlpha=phase(1300,650)*(1-phase(5220,390));
+      ctx.lineWidth=size*.006;
+      ctx.shadowColor='#ae72ef';ctx.shadowBlur=18;
+      // The M has a longer perimeter. Finish both outlines with a continuous stroke.
+      const trace=phase(1300,1340);
+      ctx.lineJoin='round';
+      ctx.lineCap='round';
+      ctx.setLineDash(trace<1?[size*6.5*trace,size*8]:[]);
+      ctx.strokeText('KM',0,0);
+      ctx.shadowBlur=0;
+      ctx.globalAlpha*=phase(2640,2060);
+      ctx.fillText('KM',0,0);
+      ctx.globalCompositeOperation='destination-out';
+      ctx.globalAlpha=phase(5210,390);
+      ctx.fillText('KM',0,0);
+    }
+    ctx.restore();
+    layer.style.opacity=1-phase(5680,620);
+    if(!root.classList.contains('ready'))root.classList.add('ready');
+    raf=requestAnimationFrame(tick);
+  }
+  tick(start);
+})();
 </script>
 <script type="text/plain" id="licenses">Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
