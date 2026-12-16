@@ -247,6 +247,17 @@ dialog::backdrop{background:#02061594;backdrop-filter:blur(9px)}
 #rail .floating:after{border-color:#eef9ff;box-shadow:0 0 10px #9beaffaa,0 12px 28px #428ef966}
 #rail .tileLabel{transform-origin:top left;transform:scale(calc(1 / var(--zoom)));left:calc(100% + (var(--gap) + 3px) / var(--zoom));top:calc((var(--small) + 19px) / var(--zoom))}
 #rail .tile:not(.floating) .tileLabel{opacity:0;transition:none}
+.backdrop video{width:100%;height:100%;display:block;object-fit:cover}
+@media(min-aspect-ratio:3/4){
+  body[data-game=easy] .backdrop video{object-fit:contain;object-position:80% center;background:#020817bb;backdrop-filter:blur(20px)}
+}
+footer .watch{margin-left:auto;padding:10px 18px;border:1px solid #ffffff66;border-radius:32px;background:#050b1899;color:white}
+footer .watch:hover{background:#ffffff28}
+body.watching{overflow:hidden}
+body.watching :is(.screen,.background){visibility:hidden}
+#cinema{position:fixed;inset:0;z-index:9999;background:black}
+#cinema video{display:block;width:100%;height:100%;object-fit:contain}
+#cinema button{position:absolute;right:20px;top:max(20px,env(safe-area-inset-top));background:#000a;border-radius:50%;width:44px;height:44px;font-size:26px}
 html.booting,html.booting body{background:black;overflow:hidden}
 html.booting .background,html.booting .screen{visibility:hidden}
 html.booting.ready .background{visibility:visible}
@@ -4622,6 +4633,70 @@ tiles.forEach((tile,i)=>{
   tile.onfocus=()=>{if(i!==selected&&tile.matches(':focus-visible'))browse(i)};
 });
 const backdrop=$('.backdrop'),footer=$('footer');
+const trailers={grandson:'Grandson',blockvity:'Blockivity',easy:'EasyGames',vr:'VR_BasketBall'};
+const cinema=document.createElement('div');
+cinema.id='cinema';
+cinema.hidden=true;
+cinema.innerHTML='<video controls playsinline></video><button aria-label="Close video">&times;</button>';
+document.body.append(cinema);
+const movie=cinema.querySelector('video');
+let preview=null, nativeMovie=false;
+function closeMovie(){
+  if(cinema.hidden)return;
+  cinema.hidden=true;
+  nativeMovie=false;
+  if(document.fullscreenElement===movie)document.exitFullscreen().catch(()=>{});
+  movie.pause();
+  movie.removeAttribute('src');
+  movie.load();
+  document.body.classList.remove('watching');
+  $('.screen').inert=false;
+  footer.querySelector('.watch')?.focus({preventScroll:true});
+  preview?.play().catch(()=>{});
+}
+cinema.querySelector('button').onclick=closeMovie;
+movie.onended=movie.onerror=closeMovie;
+movie.addEventListener('webkitendfullscreen',closeMovie);
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement===movie)nativeMovie=true;
+  else if(nativeMovie)closeMovie();
+});
+function setTrailer(p){
+  if(preview){
+    preview.pause();
+    preview.removeAttribute('src');
+    preview.load();
+    preview.remove();
+    preview=null;
+  }
+  if(!trailers[p.key])return;
+  const src='videos/'+trailers[p.key]+'.mp4';
+  const clip=preview=document.createElement('video');
+  clip.muted=clip.defaultMuted=clip.loop=clip.playsInline=true;
+  clip.setAttribute('aria-hidden','true');
+  clip.src=src;
+  backdrop.append(clip);
+  clip.play().catch(()=>{});
+  const watch=document.createElement('button');
+  watch.className='hint watch';
+  watch.innerHTML=icon('play')+'Play';
+  watch.setAttribute('aria-label','Play '+p.name+' video');
+  footer.append(watch);
+  watch.onclick=()=>{
+    clip.pause();
+    cinema.hidden=false;
+    document.body.classList.add('watching');
+    $('.screen').inert=true;
+    movie.src=src;
+    movie.setAttribute('aria-label',p.name+' video');
+    movie.focus();
+    movie.play().catch(err=>{if(err.name!=='AbortError')movie.controls=true});
+    if(movie.requestFullscreen)movie.requestFullscreen().catch(()=>{});
+    else if(movie.webkitEnterFullscreen){
+      try{movie.webkitEnterFullscreen()}catch{}
+    }
+  };
+}
 function floatTile(index){
   tiles.forEach((tile,i)=>{
     tile.classList.toggle('floating',i===index);
@@ -4661,7 +4736,8 @@ function showProject(p){
   `<button class="btn" data-details>Project details ${icon('next')}</button>${p.link?external(p.cta.replace(' ↗',''),p.link,'btn secondary'):' ' }`;
   content.innerHTML=`<section class="intro"><div class="info">${role}</div><h1>${welcome?'Kiran Munnolli':p.name}</h1><p>${welcome?'I build games in Unity, from atmospheric horror to multiplayer puzzles and VR experiences.':p.brief}</p><div class="btns">${cta}</div></section>`;
   if(welcome)$('[data-browse]').onclick=()=>browse(1);else $('[data-details]').onclick=activate;
-  footer.innerHTML=guide+(welcome?`<span class="hint">${icon('location')}Bengaluru, India</span>`:jump('Overview','home','hint','prev'));
+  footer.innerHTML=guide+(welcome?`<span class="hint">${icon('location')}Bengaluru, India</span>`:'');
+  setTrailer(p);
   animate($('.intro'),{opacity:0,transform:'translate(0,18px)'});
 }
 function activate(){
@@ -4683,6 +4759,8 @@ function experience(){
   footer.innerHTML=jump('Back to portfolio','home','hint','prev')+`<span class="hint">${icon('location')}Bengaluru, India</span>`;
 }
 function render(){
+  closeMovie();
+  preview?.pause();
   const route=location.hash.slice(1);
   if(['loopback','play'].includes(route)){location.replace('#arcade');return}
   const last=mode;
@@ -4708,6 +4786,7 @@ function render(){
 }
 addEventListener('hashchange',render);
 addEventListener('keydown',e=>{
+  if(!cinema.hidden){if(e.key==='Escape'){e.preventDefault();closeMovie()}return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(dialog.open){
     if(e.key==='Escape'){e.preventDefault();dialog.close()}
