@@ -248,8 +248,19 @@ dialog::backdrop{background:#02061594;backdrop-filter:blur(9px)}
 #rail .tileLabel{transform-origin:top left;transform:scale(calc(1 / var(--zoom)));left:calc(100% + (var(--gap) + 3px) / var(--zoom));top:calc((var(--small) + 19px) / var(--zoom))}
 #rail .tile:not(.floating) .tileLabel{opacity:0;transition:none}
 .backdrop video{width:100%;height:100%;display:block;object-fit:cover}
-@media(min-aspect-ratio:3/4){
-  body[data-game=easy] .backdrop video{object-fit:contain;object-position:80% center;background:#020817bb;backdrop-filter:blur(20px)}
+body.portrait-preview .background{background:#030a1e}
+body.portrait-preview #sky{opacity:1;mix-blend-mode:normal}
+body.portrait-preview #dust{opacity:.86}
+body.portrait-preview :is(.shade,.backdrop){display:none}
+.screen>.portrait-clip{position:absolute;z-index:1;left:72.6%;top:55%;transform:translate(-50%,-50%);
+  height:min(68svh,calc((100% - var(--row) - var(--large) - 112px) * 1.1));width:auto;max-width:35vw;object-fit:contain;
+  border-radius:16px;pointer-events:none;box-shadow:0 14px 46px #0007,0 0 0 1px #ffffff30}
+@media(max-width:1000px){.screen>.portrait-clip{left:74%}}
+
+@media(max-width:740px),(max-aspect-ratio:4/5){
+  .screen>.portrait-clip{--start:calc(var(--row) + var(--large) + 19px);
+    left:50%;top:var(--start);transform:translateX(-50%);
+    height:calc(clamp(425px,56svh,720px) - var(--start) - 18px);max-width:85vw}
 }
 footer .watch{margin-left:auto;padding:10px 18px;border:1px solid #ffffff66;border-radius:32px;background:#050b1899;color:white}
 footer .watch:hover{background:#ffffff28}
@@ -290,6 +301,15 @@ html.booting body > :not(.background):not(#introMask){opacity:0!important;visibi
 <script>const data={
   "projects": [
     {
+      "key": "night",
+      "name": "Night Shop",
+      "title": "NIGHT SHOP",
+      "genre": "Survival horror",
+      "platform": "Single player",
+      "art": "night",
+      "brief": "Spot vampires among your customers. Make rent before dawn."
+    },
+    {
       "key": "grandson",
       "name": "Grandson",
       "title": "GRANDSON",
@@ -303,36 +323,6 @@ html.booting body > :not(.background):not(#introMask){opacity:0!important;visibi
       "systems": "Shaders · Environment design",
       "story": "Custom shaders and materials give the world its coarse, 32-bit look. Environmental interactions carry the story, while tuned character movement keeps exploration deliberate.",
       "link": "https://2dkiran.itch.io/grandson",
-      "cta": "View on itch.io ↗"
-    },
-    {
-      "key": "blockvity",
-      "name": "BlockVity",
-      "title": "BLOCKVITY",
-      "genre": "Physics puzzler",
-      "platform": "Unity prototype",
-      "art": "cube",
-      "status": "In development",
-      "label": "Physics prototype",
-      "brief": "A co-op puzzle experiment that began with a networked 2D world and is evolving into 3D.",
-      "role": "Gameplay development",
-      "systems": "Networking · Physics",
-      "story": "The 2D framework synchronizes game states and character controllers. The next iteration explores spatial puzzles and cooperative mechanics in a single-player 3D environment."
-    },
-    {
-      "key": "cat",
-      "name": "SaveUrCat",
-      "title": "SAVEURCAT",
-      "genre": "Endless runner",
-      "platform": "Android",
-      "art": "cat",
-      "status": "Released",
-      "label": "Android game",
-      "brief": "Guide a cat with a laser pointer through an endless obstacle course built for touch.",
-      "role": "Solo prototyping",
-      "systems": "Touch controls · Procedural levels",
-      "story": "Built in about four hours, the prototype pairs laser-follow movement with procedural obstacle chunks. Scrolling speed and difficulty rise together as the player survives.",
-      "link": "https://2dkiran.itch.io/saveurcat",
       "cta": "View on itch.io ↗"
     },
     {
@@ -366,18 +356,34 @@ html.booting body > :not(.background):not(#introMask){opacity:0!important;visibi
       "story": "Hand-based interactions connect the player to the ball. Physics and rendering were tuned for accurate shooting, responsive court interactions, and player comfort."
     },
     {
-      "key": "shot",
-      "name": "Perfect Shot",
-      "title": "PERFECT SHOT",
-      "genre": "Timing-based combat",
+      "key": "blockvity",
+      "name": "BlockVity",
+      "title": "BLOCKVITY",
+      "genre": "Physics puzzler",
       "platform": "Unity prototype",
-      "art": "rings",
-      "status": "Prototype",
-      "label": "Combat prototype",
-      "brief": "A precision-focused combat prototype where attack timing drives each round.",
+      "art": "cube",
+      "status": "In development",
+      "label": "Physics prototype",
+      "brief": "A co-op puzzle experiment that began with a networked 2D world and is evolving into 3D.",
       "role": "Gameplay development",
-      "systems": "Input timing · Combat feedback",
-      "story": "The prototype combines timing-based attacks with round progression. Responsive controls and immediate feedback help the player judge and refine each input."
+      "systems": "Networking · Physics",
+      "story": "The 2D framework synchronizes game states and character controllers. The next iteration explores spatial puzzles and cooperative mechanics in a single-player 3D environment."
+    },
+    {
+      "key": "cat",
+      "name": "SaveUrCat",
+      "title": "SAVEURCAT",
+      "genre": "Endless runner",
+      "platform": "Android",
+      "art": "cat",
+      "status": "Released",
+      "label": "Android game",
+      "brief": "Guide a cat with a laser pointer through an endless obstacle course built for touch.",
+      "role": "Solo prototyping",
+      "systems": "Touch controls · Procedural levels",
+      "story": "Built in about four hours, the prototype pairs laser-follow movement with procedural obstacle chunks. Scrolling speed and difficulty rise together as the player survives.",
+      "link": "https://2dkiran.itch.io/saveurcat",
+      "cta": "View on itch.io ↗"
     }
   ],
   "links": {
@@ -4458,6 +4464,16 @@ function rainfall(t,x,y){
     wet.fillRect(Math.round(px),Math.round(py),s>.8?2:1,Math.round(14*s));
   }
 }
+function showNightGuide(){
+    dialog.innerHTML=`<div class="details night-guide"><button class="close round" aria-label="Close">${icon('close')}</button>
+    <div class="info">Night Shop</div><h2>How to play</h2>
+    <p>Choose <strong>Open the Shop</strong> to start your shift. Move your light with the pointer and click to make decisions.</p>
+    <p>Serve human customers, turn away anyone you’re unsure about, and report vampires. Rent is due at dawn. Three marks on your charter cost you the shop.</p>
+    <p>Read the in-game <strong>Handbook</strong> for more clues. You can adjust flashes and screen shake on the title screen.</p>
+    <div class="controls"><span class="hint">${keycap('M')}Mute</span><span class="hint">${keycap('F')}Fullscreen</span></div>
+    <div class="btns">${jump('Play','night-play','btn launch','play')}</div></div>`;
+    $('.close').onclick=()=>dialog.close();dialog.showModal();dialog.scrollTop=0;
+}
 function arcade(){
   content.innerHTML=`<div class="rail game-shelf" aria-label="Arcade games">
     <button class="tile shop-tile" aria-label="Play Night Shop" aria-pressed="true"><span class="artwork"></span></button>
@@ -4469,16 +4485,7 @@ function arcade(){
   <div class="btns">${jump('Play','night-play','btn launch','play')}<button class="btn secondary" id="how">How to play</button></div></section>`;
   $('.shop-tile .artwork').style.backgroundImage=picture('night');
   $('.shop-tile').onclick=()=>{location.hash='night-play'};
-  $('#how').onclick=()=>{
-    dialog.innerHTML=`<div class="details night-guide"><button class="close round" aria-label="Close">${icon('close')}</button>
-    <div class="info">Night Shop</div><h2>How to play</h2>
-    <p>Choose <strong>Open the Shop</strong> to start your shift. Move your light with the pointer and click to make decisions.</p>
-    <p>Serve human customers, turn away anyone you’re unsure about, and report vampires. Rent is due at dawn. Three marks on your charter cost you the shop.</p>
-    <p>Read the in-game <strong>Handbook</strong> for more clues. You can adjust flashes and screen shake on the title screen.</p>
-    <div class="controls"><span class="hint">${keycap('M')}Mute</span><span class="hint">${keycap('F')}Fullscreen</span></div>
-    <div class="btns">${jump('Play','night-play','btn launch','play')}</div></div>`;
-    $('.close').onclick=()=>dialog.close();dialog.showModal();dialog.scrollTop=0;
-  };
+  $('#how').onclick=showNightGuide;
   footer.innerHTML=jump('Back to portfolio','home','hint','prev')+`<div class="controls desktop"><span class="hint">${keycap('Enter')}Play</span></div>`;
 }
 function sizePlayer(){
@@ -4633,7 +4640,7 @@ tiles.forEach((tile,i)=>{
   tile.onfocus=()=>{if(i!==selected&&tile.matches(':focus-visible'))browse(i)};
 });
 const backdrop=$('.backdrop'),footer=$('footer');
-const trailers={grandson:'Grandson',blockvity:'Blockivity',easy:'EasyGames',vr:'VR_BasketBall'};
+const trailers={grandson:'Grandson',blockvity:'Longivity',cat:'Saveurcat',easy:'EasyGames',vr:'VR_BasketBall'};
 const cinema=document.createElement('div');
 cinema.id='cinema';
 cinema.hidden=true;
@@ -4661,19 +4668,30 @@ document.addEventListener('fullscreenchange',()=>{
   if(document.fullscreenElement===movie)nativeMovie=true;
   else if(nativeMovie)closeMovie();
 });
-function setTrailer(p){
+function clearTrailer(){
+  document.body.classList.remove("portrait-preview");
   if(preview){
+    preview.onloadedmetadata=null;
     preview.pause();
     preview.removeAttribute('src');
     preview.load();
     preview.remove();
     preview=null;
   }
+}
+function setTrailer(p){
   if(!trailers[p.key])return;
   const src='videos/'+trailers[p.key]+'.mp4';
   const clip=preview=document.createElement('video');
   clip.muted=clip.defaultMuted=clip.loop=clip.playsInline=true;
   clip.setAttribute('aria-hidden','true');
+  clip.onloadedmetadata=()=>{
+    if(clip!==preview||clip.videoHeight<=clip.videoWidth)return;
+    clip.className='portrait-clip';
+    $('.screen').append(clip);
+    document.body.classList.add('portrait-preview');
+    if(cinema.hidden)clip.play().catch(()=>{});
+  };
   clip.src=src;
   backdrop.append(clip);
   clip.play().catch(()=>{});
@@ -4732,16 +4750,17 @@ function showProject(p){
   requestAnimationFrame(alignTiles);
   if(!welcome){backdrop.style.backgroundImage=picture(p.art);animate(backdrop,{opacity:.1,transform:'scale(1.09)'},650)}
   const role=welcome?icon('pad')+'Unity Game Developer':p.genre+'<i></i>'+p.platform;
-  const cta=welcome?`<button class="btn" data-browse>Browse projects ${icon('next')}</button>${jump('Play Arcade','arcade','btn secondary','play')}`:
+  const cta=p.key==='night'?jump('Play','night-play','btn launch','play')+'<button class="btn secondary" id="how">How to play</button>':welcome?`<button class="btn" data-browse>Browse projects ${icon('next')}</button>${jump('Play Arcade','arcade','btn secondary','play')}`:
   `<button class="btn" data-details>Project details ${icon('next')}</button>${p.link?external(p.cta.replace(' ↗',''),p.link,'btn secondary'):' ' }`;
   content.innerHTML=`<section class="intro"><div class="info">${role}</div><h1>${welcome?'Kiran Munnolli':p.name}</h1><p>${welcome?'I build games in Unity, from atmospheric horror to multiplayer puzzles and VR experiences.':p.brief}</p><div class="btns">${cta}</div></section>`;
-  if(welcome)$('[data-browse]').onclick=()=>browse(1);else $('[data-details]').onclick=activate;
+  if(welcome)$('[data-browse]').onclick=()=>browse(1);else if(p.key==='night')$('#how').onclick=showNightGuide;else $('[data-details]').onclick=activate;
   footer.innerHTML=guide+(welcome?`<span class="hint">${icon('location')}Bengaluru, India</span>`:'');
   setTrailer(p);
   animate($('.intro'),{opacity:0,transform:'translate(0,18px)'});
 }
 function activate(){
   if(selected===0){browse(1);return}
+  if(pages[selected].key==='night'){location.hash='night-play';return}
   if(selected===7){location.hash='arcade';return}
   const p=pages[selected];
   dialog.innerHTML=`<button class="round close" aria-label="Close details">${icon('close')}</button><div class="cover"></div><div class="details"><h2>${p.name}</h2><div class="info">${p.role} <i></i> ${p.status}</div><p class="description">${p.story}</p><p class="sub">${p.systems}</p><div class="btns">${external(p.cta?.replace(' ↗','')||'Original portfolio',p.link||links.wix)}<button class="btn secondary" id="nextGame">Next project ${icon('next')}</button></div></div>`;
@@ -4760,7 +4779,7 @@ function experience(){
 }
 function render(){
   closeMovie();
-  preview?.pause();
+  clearTrailer();
   const route=location.hash.slice(1);
   if(['loopback','play'].includes(route)){location.replace('#arcade');return}
   const last=mode;
