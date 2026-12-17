@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+const trackPortfolio=(()=>{
+  const measurementId='G-WF3RE30R8Z';
+  if(!/^G-[A-Z0-9]+$/.test(measurementId)||location.hostname!=='kiranmunnolli.github.io'||navigator.globalPrivacyControl)return ()=>{};
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){window.dataLayer.push(arguments)}
+  gtag('js',new Date());
+  gtag('config',measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  const tag=document.createElement('script');
+  tag.async=true;
+  tag.src='https://www.googletagmanager.com/gtag/js?id='+measurementId;
+  document.head.append(tag);
+  return (event,params)=>gtag('event',event,params);
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" as="image" href="assets/sky.jpeg">
@@ -856,6 +871,7 @@ function setTrailer(p){
     cinema.hidden=false;
     document.body.classList.add('watching');
     $('.screen').inert=true;
+    movie.onplaying=()=>{movie.onplaying=null;trackPortfolio('video_start',{video_title:p.name})};
     movie.src=src;
     movie.setAttribute('aria-label',p.name+' video');
     movie.focus();
@@ -1100,6 +1116,7 @@ function makeFlowchart(c){
   return {url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),boxes};
 }
 function openChart(){
+  trackPortfolio('flowchart_open',{chapter_name:chapters[chapterIndex].name});
   const c=chapters[chapterIndex],j=chapterIndex;
   const diagram=makeFlowchart(c);
   let chosen=-1,original=false;
@@ -1274,6 +1291,10 @@ function render(){
   if(mode==='home'&&last!=='home'&&!reduced)$('#object').animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:410});
   document.title=$('h1').textContent+' · Portfolio';
   $('#live').textContent=$('h1').textContent;
+  const view=chapter>=0?chapterRoute(chapter):mode==='game'?pages[selected].key:mode;
+  trackPortfolio('page_view',{page_title:document.title,page_location:location.origin+'/'+view});
+  if(mode==='game')trackPortfolio('game_view',{game_name:pages[selected].name});
+  if(mode==='night-play')trackPortfolio('game_launch',{game_name:'Night Shop'});
   cue(445+selected*27);window.scrollTo(0,0);
 }
 addEventListener('hashchange',render);
