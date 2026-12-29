@@ -334,6 +334,17 @@ body[data-mode=study] main{flex:1;display:flex}
 .reasoning p{line-height:1.39;letter-spacing:-.013em;color:#f2f6ff;font-size:clamp(16px,1.22vw,23px)}
 .chapter-next{color:#fff;font-weight:500}
 .chapter-next:hover{color:var(--accent)}
+.chapter-art img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.board-pages{width:50%;display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,1.2vw,22px)}
+.board-pages button{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;color:#d8dfee;font-size:clamp(14px,1.05vw,20px);text-align:left}
+.board-pages img{display:block;width:100%;height:clamp(120px,24vh,330px);object-fit:cover;object-position:top left;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #c8ddff30,0 12px 34px #03061660;transition:box-shadow .2s}
+.board-pages button:is(:hover,:focus-visible) img{box-shadow:0 0 0 3px var(--accent),0 12px 34px #03061660}
+.board-pages[data-count="1"] button,.board-pages[data-count="3"] button:first-child{grid-column:1/-1}
+.board-pages[data-count="1"] img{height:auto}
+.board-pages[data-count="2"]{grid-template-columns:1fr}
+@media(min-width:1001px){.board-pages:not([data-count="1"]) img{height:clamp(110px,19.5vh,330px)}.board-pages:not([data-count="1"]){margin-top:-2vh}}
+@media(max-width:1000px){.board-pages{width:100%}}
+@media(max-width:740px){[data-game=skeleton] .chapter-tab,[data-game=skeleton] .chapter-tab[aria-pressed=true]{width:19%;font-size:clamp(10px,2.75vw,14px)}[data-game=skeleton] .study{--art:clamp(44px,13vw,72px)}}
 body.reading-chart{overflow:hidden}
 #chart-reader{padding:0;overflow:hidden;width:min(1430px,93vw);height:min(1050px,92dvh);max-height:94dvh;max-width:none;background:#10182a;color:#fafbff;border:1px solid #a8bcd339;box-shadow:0 22px 135px #0009;--border:#c3d2e330}
 #chart-reader[open]{display:flex;flex-direction:column}
@@ -461,6 +472,15 @@ body.reading-chart{overflow:hidden}
 <script>const data={
   "projects": [
     {
+      "key": "skeleton",
+      "name": "Skeleton Game",
+      "title": "SKELETON GAME",
+      "genre": "First-person shooter",
+      "platform": "Unity 3D",
+      "art": "skeleton",
+      "brief": "Shoot the legs off every skeleton between you and your wife. She is tied up on the church roof."
+    },
+    {
       "key": "night",
       "name": "Night Shop",
       "title": "NIGHT SHOP",
@@ -554,7 +574,7 @@ body.reading-chart{overflow:hidden}
     "linkedin": "https://www.linkedin.com/in/kiran-munnolli/"
   }
 }
-, assets={"grandson": "assets/grandson.webp", "screen": "assets/screen.webp", "cat": "assets/cat.webp", "portrait": "assets/portrait.webp", "cube": "assets/cube.webp", "tiles": "assets/tiles.webp", "basket": "assets/basket.webp", "rings":"", "night": "assets/night.png", "controller": "assets/controller.png", "sky": "assets/sky.jpeg"};
+, assets={"grandson": "assets/grandson.webp", "screen": "assets/screen.webp", "cat": "assets/cat.webp", "portrait": "assets/portrait.webp", "cube": "assets/cube.webp", "tiles": "assets/tiles.webp", "basket": "assets/basket.webp", "rings":"", "night": "assets/night.png", "skeleton": "assets/skeleton.webp", "controller": "assets/controller.png", "sky": "assets/sky.jpeg"};
 function makeDust(canvas,reduceMotion){
   const ctx=canvas.getContext('2d');
   let width,height;
@@ -785,7 +805,7 @@ tiles.forEach((tile,i)=>{
   tile.onfocus=()=>{if(i!==selected&&tile.matches(':focus-visible'))browse(i)};
 });
 const backdrop=$('.backdrop'),footer=$('footer');
-const trailers={grandson:'Grandson',blockvity:'Longivity',cat:'Saveurcat',easy:'EasyGames',vr:'VR_BasketBall'};
+const trailers={skeleton:'SkeletonGame',grandson:'Grandson',blockvity:'Longivity',cat:'Saveurcat',easy:'EasyGames',vr:'VR_BasketBall'};
 const cinema=document.createElement('div');
 cinema.id='cinema';
 cinema.hidden=true;
@@ -865,22 +885,23 @@ function setTrailer(p){
   watch.innerHTML=icon('play')+'Play';
   watch.setAttribute('aria-label','Play '+p.name+' video');
   footer.append(watch);
-  watch.onclick=()=>{
-    clearTimeout(previewTimer);
-    clip.pause();
-    cinema.hidden=false;
-    document.body.classList.add('watching');
-    $('.screen').inert=true;
-    movie.onplaying=()=>{movie.onplaying=null;trackPortfolio('video_start',{video_title:p.name})};
-    movie.src=src;
-    movie.setAttribute('aria-label',p.name+' video');
-    movie.focus();
-    movie.play().catch(err=>{if(err.name!=='AbortError')movie.controls=true});
-    if(movie.requestFullscreen)movie.requestFullscreen().catch(()=>{});
-    else if(movie.webkitEnterFullscreen){
-      try{movie.webkitEnterFullscreen()}catch{}
-    }
-  };
+  watch.onclick=()=>playMovie(p);
+}
+function playMovie(p){
+  clearTimeout(previewTimer);
+  preview?.pause();
+  cinema.hidden=false;
+  document.body.classList.add('watching');
+  $('.screen').inert=true;
+  movie.onplaying=()=>{movie.onplaying=null;trackPortfolio('video_start',{video_title:p.name})};
+  movie.src='videos/'+trailers[p.key]+'.mp4';
+  movie.setAttribute('aria-label',p.name+' video');
+  movie.focus();
+  movie.play().catch(err=>{if(err.name!=='AbortError')movie.controls=true});
+  if(movie.requestFullscreen)movie.requestFullscreen().catch(()=>{});
+  else if(movie.webkitEnterFullscreen){
+    try{movie.webkitEnterFullscreen()}catch{}
+  }
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)preview?.pause();
@@ -997,6 +1018,7 @@ const chapterPixels=[
 '....................'
 ]];
 const chapterGlyph=(i)=>{
+  if(chapters[i].icon)return '<img src="'+chapters[i].icon+'" alt="">';
   const pal=[['#5d1e2b','#ed7049','#ffab6a','#fff3d8'],['#112445','#4190dd','#9bd8ff','#eefaff'],['#221645','#8668d6','#cdb1ff','#ffeacd'],['#0e353c','#34b08d','#82edc2','#ecfff5']][i];
   const paths=pal.map(()=>[]);
   chapterPixels[i].forEach((line,y)=>[...line].forEach((v,x)=>{const k='#abc'.indexOf(v);if(k>=0)paths[k].push('M'+x+' '+y+'h1v1h-1z')}));
@@ -1004,8 +1026,35 @@ const chapterGlyph=(i)=>{
 };
 
 const chapters=[{"key": "feel", "name": "How It Feels", "color": "#ffbd87", "dark": "#773429", "board": 14, "title": "The perfect pour", "desc": "Serving drinks is a break from looking for vampires. I wanted players to have a reason to try a trick pour, so I tied it to a bigger tip.", "steps": [["Problem", "The trick was so hard to see that even I struggled with it."], ["Playtest feedback", "In the survey, players said they loved pouring drinks."], ["Design decision", "Keep the pour. Offer the trick as an optional bonus a few times per shift."]], "branches": [["Player control", [49, 398, 160, 786], ["The game felt like it was playing itself.", "Let the player zoom in and judge whether a customer looks pale or normal.", "Give upgrades a purpose in that decision."]], ["Screen clutter", [168, 414, 274, 1099], ["Hover text covered the pour.", "Cut CCTV and modern technology from the screen.", "Teach one action at a time.", "Use a pixel-art guide based on me. Give the guide more room than a small dialogue box."]], ["Pouring for tips", [278, 430, 468, 938], ["Reward serving tricks with bigger tips.", "The trick was hard to see, even for me.", "Make it optional, with only a few chances per shift.", "Survey feedback showed that testers loved pouring."]], ["Length and tone", [470, 401, 667, 1190], ["Take the prototype toward a full game and add feedback to actions.", "What happens after six nights? Let players create their own stories.", "Use a newspaper to tell those stories. The idea still needed polish.", "Hunting vampires alone felt stressful. Give the player moments of excitement too."]]]}, {"key": "case", "name": "The Case", "color": "#95ccff", "dark": "#244e94", "board": 17, "title": "A file on the counter", "desc": "I wanted players to check their notes without losing sight of the customer. Where would a shopkeeper keep evidence close at hand?", "steps": [["Problem", "The notes took up space even when the file was closed."], ["Prototype", "I tried a floating window, then put a file sprite on the counter."], ["Decision", "Open the file as a two-page spread. Click a note to read it."]], "branches": [["The case file", [53, 369, 245, 1177], ["The notes were always on screen.", "Move them aside and open them on demand. Even closed notes still took up room.", "Try a file icon and a floating window.", "Put the file on the table as a sprite. Open it as a two-page spread.", "Some tips were getting cut off. Let players select a note to read it."]], ["Conversations", [260, 383, 361, 1011], ["Three lines of dialogue felt repetitive.", "Consider letting players type questions. An external AI key was a poor fit.", "Give each character a personality, backstory and vocabulary.", "Explore how they might react to silly questions or modern slang."]], ["Testing a suspect", [348, 400, 464, 751], ["Garlic on the side felt uninteresting.", "What if the customer could order blood soup?", "If the garlic soup runs out, how can the player still report someone?"]], ["The door and ID", [471, 371, 648, 817], ["Check IDs at the door and look for customers faking their age.", "The routine felt like a chore. Improve it or cut it.", "I dropped the idea of putting one player at the door and another at the bar."]], ["Consistent clues", [652, 389, 757, 835], ["A customer claimed to live with a wife while out with a boyfriend.", "A couple could claim to know nobody in town. Couples were missing gossip.", "Make the tiny details count. Relationships should shape what characters say."]]]}, {"key": "world", "name": "The World", "color": "#c6adff", "dark": "#483783", "board": 16, "title": "A town that remembers", "desc": "A customer you turned away might come back. What would it feel like if the next person through the door had already heard about it?", "steps": [["Idea", "Let customers gossip about who the player turned away."], ["Problem", "Everyone knew about Rose. That made the rumour feel scripted."], ["Design decision", "Only a few people should know each story. Now it matters who you ask."]], "branches": [["Rent and risk", [94, 416, 201, 910], ["Money was too easy to earn. Add rent for the shop.", "Serving vampires puts the shop’s licence at risk.", "The balance then swung too far. Revisit rent so survival feels possible."]], ["Hiring staff", [208, 430, 326, 1140], ["Interview bartenders before hiring them. An impostor could threaten the shop.", "Interview questions felt too similar to customer questions.", "Show what staff do and how much they earn.", "A standing character looked odd. Show hands and a face leaning into the scene."]], ["Town memory", [328, 407, 438, 893], ["A customer who was turned away could return.", "Let rumours travel. Someone might mention that you turned Jorg away.", "Everyone knew about Rose, which made the town feel less believable.", "Only a few people should know each story."]], ["The player’s secret", [442, 419, 714, 808], ["What if the shopkeeper is a vampire too?", "One path explores drinking blood to survive. Kills leave clues and missing people.", "Another explores hunger changing the player’s actions.", "A third asks whether a caught vampire might trade blood for silence."]]]}, {"key": "look", "name": "The Look", "color": "#8be5bf", "dark": "#195b52", "board": 15, "title": "Finding Shinzo’s voice", "desc": "Shinzo introduces the player to the shop. I wanted him to feel at home in the tavern, from his silhouette to the way he speaks.", "steps": [["Exploration", "I sketched a longer hairstyle for the guide."], ["Art direction", "I kept his original short hair and used a smirk instead of fangs."], ["Sound direction", "I chose low, slow, retro murmurs for his dialogue."]], "branches": [["Character design", [42, 333, 247, 870], ["Combine anime influences with pixel art.", "Vary outfits, chains, piercings and scarves.", "Think through small gestures, down to how a character holds a cigarette.", "Make couples easy to recognise. Keep the old-world feeling throughout."]], ["Shinzo, the guide", [250, 310, 414, 771], ["Try long hair, then return to the first short-haired design.", "Use retro murmurs instead of text-to-speech. Make them lower and slower.", "Keep the face human. Use a smirk rather than fangs."]], ["Visual direction", [420, 322, 763, 810], ["Neon felt generic. Explore chromatic effects and a VGA-inspired look.", "Use Papers, Please as a reference while developing a distinct style.", "Compare the browser and Unity builds. The browser shader looked closer to the target.", "The boxy effect still needed work to capture the intended VGA look."]]]}],chartArt=["assets/board-1.png","assets/board-2.png","assets/board-3.png","assets/board-4.png"];
+// Skeleton Game chapters show pages of the original Miro board as they are.
+chapters.forEach(c=>c.game='night');
+const boardPage=(name,file,size,note)=>({name,src:'assets/skeleton/'+file+'.webp',size,note});
+chapters.push(...[
+  {key:'opening',name:'Opening',color:'#ffc27d',title:'The opening in 15 panels',
+    desc:'The whole opening as stick figures. The storyboard sets the joke, the mission and the main rule: shoot the legs.',
+    boards:[boardPage('Opening storyboard','storyboard',[1836,902],'From a lonely skeleton in a graveyard to the kick that starts the game. Compare the panels with the finished opening.')]},
+  {key:'combat',name:'Combat',color:'#b9ec6a',title:'Every fight is about legs',
+    desc:'Every bullet takes a leg. Kicks and slams knock skeletons down. No legs, dead. Smoke what he drops and keep the bones.',
+    boards:[boardPage('Core loop','loop',[1551,1163],'What the player does again and again: dodge, take both legs, pick up the bone and the smoke, go again.'),
+      boardPage('Kick and parry','kick',[1552,1474],'Kick his leg just before it hits you and you parry it. The table counts how many of 10 attacks land at each level of timing.'),
+      boardPage('Big jump and slam','slam',[1552,1924],'The orange ring stops players from spamming the jump. In the test, slamming cut the hits from five skeletons from 52 a minute to 12.')]},
+  {key:'castle',name:'The Castle',color:'#ff9c8f',title:'Three ways to the church',
+    desc:'Graveyard, village, ravine, castle. Ring the bell to open the gate, take the goat path through the broken wall, or jump across the roofs and pillars.',
+    boards:[boardPage('The level from above','castle',[2932,1393],'Numbers show how high you stand. Red dots are skeletons, and the same number means the same fight. Yellow dots are candles, where you start again.')]},
+  {key:'upgrades',name:'Upgrades',color:'#ffd257',title:'Build a better body',
+    desc:'Bones from other skeletons pay for upgrades to your own. All 12 cost 64 bones and the castle only has 44, so every player has to choose.',
+    boards:[boardPage('How upgrades work','upgrades-1',[1800,1294],'Fight, take bones, find a candle, upgrade, go on.'),
+      boardPage('The upgrades','upgrades-2',[1800,1294],'Four body parts with three steps each: hands, ribs, kick leg and feet.')]},
+  {key:'changes',name:'Changes',color:'#a9d2ff',title:'What I kept and cut',
+    desc:'The katana went because the swings looked like slapping. Capsule enemies became skeletons. Smoking to heal was cut, then came back.',
+    boards:[boardPage('What changed','changed',[1836,665],'Ten panels of what made it into the game.'),
+      boardPage('Dropped','dropped',[1836,664],'Red crosses are ideas I dropped. The green tick is the one that came back.')]}
+].map((c,i)=>({...c,game:'skeleton',dark:'#5a1a1a',icon:'assets/skeleton/icon-'+(i+1)+'.webp'})));
 const processSymbol='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="5" rx="1.3"/><rect x="2" y="16" width="7" height="5" rx="1.3"/><rect x="15" y="16" width="7" height="5" rx="1.3"/><path d="M12 7v5M5.5 16v-4h13v4"/></svg>';
-const chapterRoute=i=>'night/'+chapters[(i+4)%4].key;
+const chapterRoute=i=>chapters[i].game+'/'+chapters[i].key;
+const chaptersOf=game=>chapters.map((c,i)=>i).filter(i=>chapters[i].game===game);
+const firstChapter=game=>chapterRoute(chaptersOf(game)[0]);
+const nextChapter=(i,by)=>{const own=chaptersOf(chapters[i].game);return chapterRoute(own[(own.indexOf(i)+by+own.length)%own.length])};
 const findChapter=route=>chapters.findIndex((c,i)=>route===chapterRoute(i));
 let chapterIndex=0;
 let returnFromGame='arcade';
@@ -1026,31 +1075,31 @@ function slideTiles(apps){
 }
 function designNotes(i,last){
   const wasOpen=last==='study';
-  const previousRow=wasOpen&&content.querySelector(".chapter-tabs");
+  const previousRow=wasOpen&&chapters[chapterIndex].game===chapters[i].game&&content.querySelector(".chapter-tabs");
   chapterIndex=i;
   rail.hidden=true;
   mode='study';
   document.body.dataset.mode=mode;
   const c=chapters[i];
-  document.body.dataset.game='night';
+  const project=projects.find(p=>p.key===c.game),order=chaptersOf(c.game),place=order.indexOf(i),finale=place===order.length-1;
+  document.body.dataset.game=c.game;
   document.body.style.setProperty('--accent',c.color);
-  backdrop.style.backgroundImage=picture('night');
-  const order=[0,1,2,3];
-  const studyMarkup=`<section class="study interactive" aria-label="Night Shop design process">
+  backdrop.style.backgroundImage=picture(project.art);
+  const studyMarkup=`<section class="study interactive" aria-label="${project.name} design process">
     <div class="study-head">
     <div class="chapter-tabs" role="group" aria-label="Design chapters">
     ${order.map(j=>`<button class="chapter-tab" data-chapter="${j}" aria-pressed="${i===j}" style="--ink:${chapters[j].color};--base:${chapters[j].dark}"><span class="chapter-art">${chapterGlyph(j)}</span><span>${chapters[j].name}</span></button>`).join('')}
     </div>
-    ${jump('Play Night Shop','night-play','play-mini','play')}</div>
+    ${c.boards?`<button class="play-mini" id="watch-opening">${icon('play')}Watch opening</button>`:jump('Play Night Shop','night-play','play-mini','play')}</div>
     <div class="chapter-page">
       <div class="chapter-copy">
-        <div class="chapter-index"><span>Night Shop</span><i></i> Design process <span class="chapter-count">${polish(i)} / 04</span></div>
+        <div class="chapter-index"><span>${project.name}</span><i></i> Design process <span class="chapter-count">${polish(place)} / ${polish(order.length-1)}</span></div>
         <h1>${c.title}</h1><p>${c.desc}</p>
-        <button id="read-board" class="btn">${processSymbol}View flowchart</button>
+        <button id="read-board" class="btn">${processSymbol}${c.boards?'Open Miro board':'View flowchart'}</button>
       </div>
-      <ol class="reasoning" aria-label="Design decisions">
+      ${c.boards?`<div class="board-pages" data-count="${c.boards.length}">${c.boards.map((b,j)=>`<button data-page="${j}" aria-label="Open ${b.name}"><img src="${b.src}" width="${b.size[0]}" height="${b.size[1]}" alt="Miro board page: ${b.name}"><span>${b.name}</span></button>`).join('')}</div>`:`<ol class="reasoning" aria-label="Design decisions">
         ${c.steps.map(([name,detail],j)=>`<li><span class="marker" aria-hidden="true">${['?','↗','✓'][j]}</span><div><h2>${name}</h2><p>${detail}</p></div></li>`).join('')}
-      </ol>
+      </ol>`}
     </div>
     </section>`;
   if(previousRow){
@@ -1058,26 +1107,28 @@ function designNotes(i,last){
     next.innerHTML=studyMarkup;
     content.querySelector('.chapter-page').replaceWith(next.content.querySelector('.chapter-page'));
   }else content.innerHTML=studyMarkup;
-  footer.innerHTML=jump('Back to Night Shop','night','hint','prev')+`<div class="controls"><span class="hint desktop"><span class="keys">${keycap(icon('prev'))}${keycap(icon('next'))}</span>Chapters</span><a href="#${i===3?'night':chapterRoute(i+1)}" class="hint chapter-next">${i===3?'Finish':chapters[i+1].name} ${icon('next')}</a></div>`;
+  footer.innerHTML=jump('Back to '+project.name,c.game,'hint','prev')+`<div class="controls"><span class="hint desktop"><span class="keys">${keycap(icon('prev'))}${keycap(icon('next'))}</span>Chapters</span><a href="#${finale?c.game:nextChapter(i,1)}" class="hint chapter-next">${finale?'Finish':chapters[i+1].name} ${icon('next')}</a></div>`;
   const tabs=[...content.querySelectorAll('.chapter-tab')];
   const highlight=index=>tabs.forEach((button,j)=>button.classList.toggle('raised',index===j));
   tabs.forEach((b,j)=>{
-    b.setAttribute('aria-pressed',String(i===j));
+    b.setAttribute('aria-pressed',String(place===j));
     b.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(j)};
-    b.onclick=()=>{if(i!==j)location.hash=chapterRoute(j);else openChart()};
+    b.onclick=()=>{if(place!==j)location.hash=chapterRoute(order[j]);else openChart()};
   });
-  highlight(i);
+  highlight(place);
   if(!previousRow&&!reduced)slideTiles(tabs);
   if(!reduced){
     const timing={duration:390,delay:wasOpen?0:350,easing:'ease-out',fill:'backwards'};
     $('.chapter-copy').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],timing);
-    content.querySelectorAll('.reasoning li').forEach((el,j)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{...timing,delay:timing.delay+j*76}));
+    content.querySelectorAll('.reasoning li,.board-pages button').forEach((el,j)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{...timing,delay:timing.delay+j*76}));
   }
-  $('#read-board').onclick=openChart;
+  $('#read-board').onclick=()=>openChart();
+  content.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openChart(Number(b.dataset.page)));
+  if(c.boards)$('#watch-opening').onclick=()=>playMovie(project);
   const row=$('.chapter-tabs');let x0=null;
-  row.onpointerleave=()=>highlight(i);
+  row.onpointerleave=()=>highlight(place);
   row.ontouchstart=e=>{x0=e.touches[0].clientX};
-  row.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0;if(x0!==null&&Math.abs(dx)>46)location.hash=chapterRoute(i+(dx<0?1:-1));x0=null};
+  row.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0;if(x0!==null&&Math.abs(dx)>46)location.hash=nextChapter(i,dx<0?1:-1);x0=null};
 }
 let boardResize;
 chartDialog.onclose=()=>{boardResize?.disconnect();document.body.classList.remove('reading-chart')};
@@ -1115,28 +1166,30 @@ function makeFlowchart(c){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#fffdfa"/>'+parts.join('')+'</svg>';
   return {url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),boxes};
 }
-function openChart(){
+function openChart(page=0){
   trackPortfolio('flowchart_open',{chapter_name:chapters[chapterIndex].name});
   const c=chapters[chapterIndex],j=chapterIndex;
-  const diagram=makeFlowchart(c);
+  const boards=c.boards,game=projects.find(p=>p.key===c.game).name;
+  const diagram=boards?{url:boards[page].src}:makeFlowchart(c);
   let chosen=-1,original=false;
+  const home=boards?page:-1;
   chartDialog.innerHTML=`<div class="map-head">
-      <div><span>Night Shop  /  Design process</span><h2 id="chart-name">${c.name}</h2></div>
-      <button class="round" aria-label="Close flowchart" id="map-close">${icon('close')}</button>
+      <div><span>${game}  /  ${boards?'Original Miro board':'Design process'}</span><h2 id="chart-name">${c.name}</h2></div>
+      <button class="round" aria-label="Close ${boards?'board':'flowchart'}" id="map-close">${icon('close')}</button>
     </div>
     <div class="map-grid">
     <aside class="map-outline">
-      <h3>Follow a branch</h3>
-      <div class="branch-select" role="group" aria-label="Chart branches">
-      <button data-branch="-1">Overview</button>${c.branches.map(([label],b)=>`<button data-branch="${b}">${label}</button>`).join('')}</div>
+      <h3>${boards?'Board pages':'Follow a branch'}</h3>
+      <div class="branch-select" role="group" aria-label="${boards?'Board pages':'Chart branches'}">
+      ${boards?'':'<button data-branch="-1">Overview</button>'}${(boards?boards.map(b=>[b.name]):c.branches).map(([label],b)=>`<button data-branch="${b}">${label}</button>`).join('')}</div>
       <div class="branch-text" aria-live="polite"></div>
     </aside>
     <div class="map-paper">
-      <div class="map-viewport" tabindex="0" role="group" aria-label="Night Shop flowchart. Use plus and minus to zoom and arrow keys to pan.">
-        <div class="map-layer"><img alt="Night Shop flowchart for ${c.name}. Select a branch for its text." draggable="false" src="${diagram.url}"><div class="branch-light" aria-hidden="true" hidden></div></div>
+      <div class="map-viewport" tabindex="0" role="group" aria-label="${game} ${boards?'board':'flowchart'}. Use plus and minus to zoom and arrow keys to pan.">
+        <div class="map-layer"><img alt="${boards?'Miro board page: '+boards[page].name:'Night Shop flowchart for '+c.name+'. Select a branch for its text.'}" draggable="false" src="${diagram.url}"><div class="branch-light" aria-hidden="true" hidden></div></div>
       </div>
       <div class="map-tools">
-        <button id="map-source">Original board</button><div>
+        ${boards?'<span></span>':'<button id="map-source">Original board</button>'}<div>
         <button id="smaller" aria-label="Zoom out">−</button><output id="map-zoom"></output><button id="bigger" aria-label="Zoom in">+</button>
         <button id="map-fit" aria-label="Fit entire chart">${icon('full')} Fit</button></div>
       </div>
@@ -1159,7 +1212,7 @@ function openChart(){
     if(!img.naturalWidth||!viewport.clientWidth)return;
     const previous=getComputedStyle(layer).transform;
     fit=Math.min((viewport.clientWidth-26)/img.naturalWidth,(viewport.clientHeight-25)/img.naturalHeight);
-    const branch=c.branches[b];
+    const branch=boards?null:c.branches[b];
     light.hidden=!branch;
     if(branch){
       const [x1,y1,x2,y2]=original?branch[1]:diagram.boxes[b];
@@ -1175,6 +1228,13 @@ function openChart(){
   function read(b){
     chosen=b;
     chartDialog.querySelectorAll('[data-branch]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.branch)===b));
+    if(boards){
+      const shown=boards[b];
+      copy.innerHTML=`<h3>${shown.name}</h3><p>${shown.note}</p>`;
+      copy.parentElement.scrollTop=0;
+      if(img.getAttribute('src')!==shown.src){img.alt='Miro board page: '+shown.name;img.src=shown.src}else locate(b,true);
+      return;
+    }
     const branch=c.branches[b];
     copy.innerHTML=!branch&&!original?`<h3>Design flow</h3><p>Follow each column from top to bottom. Select a branch to zoom in, or open the original board to see the working notes.</p>`:branch?`<h3>${branch[0]}</h3><ol>${branch[2].map(line=>`<li>${line}</li>`).join('')}</ol>`:`<h3>My sketchbook</h3><p>These are my original working notes. Choose a branch to zoom in and read the ideas in order, including the ones I dropped.</p>
       <div class="legend">${['Problem','Idea','Kept','Art & sound','Dropped'].map((k,l)=>`<span><i style="background:${['#ffb8e1','#ffe47e','#ceeb9a','#bcd9ff','#e9e8e5'][l]}"></i>${k}</span>`).join('')}</div>`;
@@ -1188,7 +1248,7 @@ function openChart(){
     dx=x+(dx-x)*next/scale;dy=y+(dy-y)*next/scale;scale=next;draw();
   }
   $('#map-close').onclick=()=>chartDialog.close();
-  $('#map-fit').onclick=()=>read(-1);
+  $('#map-fit').onclick=()=>read(boards?chosen:home);
   $('#bigger').onclick=()=>changeZoom(1.35);
   $('#smaller').onclick=()=>changeZoom(1/1.35);
   chartDialog.querySelectorAll('[data-branch]').forEach(btn=>btn.onclick=()=>read(Number(btn.dataset.branch)));
@@ -1201,20 +1261,20 @@ function openChart(){
   viewport.onpointerdown=e=>{if(!e.isPrimary)return;dragging=[e.clientX-dx,e.clientY-dy];viewport.setPointerCapture(e.pointerId)};
   viewport.onpointermove=e=>{if(!dragging||!e.isPrimary)return;dx=e.clientX-dragging[0];dy=e.clientY-dragging[1];draw()};
   viewport.onlostpointercapture=()=>{dragging=null};
-  viewport.ondblclick=()=>scale>fit+.01?read(-1):changeZoom(2);
+  viewport.ondblclick=()=>scale>fit+.01?read(boards?chosen:home):changeZoom(2);
   viewport.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey)return;
     const delta={ArrowLeft:[55,0],ArrowRight:[-55,0],ArrowDown:[0,-55],ArrowUp:[0,55]}[e.key];
     if(delta){dx+=delta[0];dy+=delta[1];draw()}
     else if(['+','='].includes(e.key))changeZoom(1.35);
     else if(e.key==='-')changeZoom(1/1.35);
-    else if(e.key==='0')read(-1);else return;
+    else if(e.key==='0')read(boards?chosen:home);else return;
     e.preventDefault();
   };
   document.body.classList.add('reading-chart');
-  chartDialog.showModal();read(-1);chartDialog.scrollTop=0;
+  chartDialog.showModal();read(home);chartDialog.scrollTop=0;
   img.onload=()=>locate(chosen);
-  $('#map-source').onclick=()=>{
+  if(!boards)$('#map-source').onclick=()=>{
     original=!original;
     $('#map-source').textContent=original?'Clear diagram':'Original board';
     img.src=original?chartArt[j]:diagram.url;
@@ -1235,17 +1295,17 @@ function showProject(p){
   requestAnimationFrame(alignTiles);
   if(!welcome&&!portraitGames.has(p.key)){backdrop.style.backgroundImage=picture(p.art);animate(backdrop,{opacity:.1,transform:'scale(1.09)'},650)}
   const role=welcome?icon('pad')+'Unity Game Developer':p.genre+'<i></i>'+p.platform;
-  const cta=p.key==='night'?'<button id="making" class="btn launch">'+processSymbol+'Design process</button>'+jump('Play','night-play','btn secondary','play'):welcome?`<button class="btn" data-browse>Browse projects ${icon('next')}</button>${jump('Play Arcade','arcade','btn secondary','play')}`:
+  const cta=p.key==='skeleton'?`<button id="opening" class="btn launch">${icon('play')}Watch opening</button><button id="making" class="btn secondary">${processSymbol}Design process</button>`:p.key==='night'?'<button id="making" class="btn launch">'+processSymbol+'Design process</button>'+jump('Play','night-play','btn secondary','play'):welcome?`<button class="btn" data-browse>Browse projects ${icon('next')}</button>${jump('Play Arcade','arcade','btn secondary','play')}`:
   `<button class="btn" data-details>Project details ${icon('next')}</button>${p.link?external(p.cta.replace(' ↗',''),p.link,'btn secondary'):' ' }`;
   content.innerHTML=`<section class="intro"><div class="info">${role}</div><h1>${welcome?'Kiran Munnolli':p.name}</h1><p>${welcome?'I build games in Unity, from atmospheric horror to multiplayer puzzles and VR experiences.':p.brief}</p><div class="btns">${cta}</div></section>`;
-  if(welcome)$('[data-browse]').onclick=()=>browse(1);else if(p.key==='night'){$('#making').onclick=()=>location.hash=chapterRoute(0)}else $('[data-details]').onclick=activate;
+  if(welcome)$('[data-browse]').onclick=()=>browse(1);else if($('#making')){$('#making').onclick=()=>location.hash=firstChapter(p.key);if($('#opening'))$('#opening').onclick=()=>playMovie(p)}else $('[data-details]').onclick=activate;
   footer.innerHTML=guide+(welcome?`<span class="hint">${icon('location')}Bengaluru, India</span>`:'');
   setTrailer(p);
   animate($('.intro'),{opacity:0,transform:'translate(0,18px)'});
 }
 function activate(){
   if(selected===0){browse(1);return}
-  if(pages[selected].key==='night'){location.hash=chapterRoute(0);return}
+  if(chaptersOf(pages[selected].key).length){location.hash=firstChapter(pages[selected].key);return}
   const p=pages[selected];
   dialog.innerHTML=`<button class="round close" aria-label="Close details">${icon('close')}</button><div class="cover"></div><div class="details"><h2>${p.name}</h2><div class="info">${p.role} <i></i> ${p.status}</div><p class="description">${p.story}</p><p class="sub">${p.systems}</p><div class="btns">${external(p.cta?.replace(' ↗','')||'Original portfolio',p.link||links.wix)}<button class="btn secondary" id="nextGame">Next project ${icon('next')}</button></div></div>`;
   const cover=$('.cover');
@@ -1253,7 +1313,7 @@ function activate(){
   if(p.key==='grandson')Object.assign(cover.style,{backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundColor:'#070916'});
   if(p.key==='cat')Object.assign(cover.style,{backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundColor:'#fbf6ec'});
   $('.close').onclick=()=>dialog.close();
-  $('#nextGame').onclick=()=>{dialog.close();browse(selected%6+1)};
+  $('#nextGame').onclick=()=>{dialog.close();browse(selected%projects.length+1)};
   dialog.showModal();dialog.scrollTop=0;cue(700);
 }
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
@@ -1272,7 +1332,7 @@ function render(){
   if(chartDialog.open)chartDialog.close();
   resetNight(route);
   const chapter=findChapter(route);
-  if(chapter!==-1){selected=pages.findIndex(p=>p.key==='night');designNotes(chapter,last)}
+  if(chapter!==-1){selected=pages.findIndex(p=>p.key===chapters[chapter].game);designNotes(chapter,last)}
   else if(route==='experience'){mode='experience';experience()}
   else if(route==='arcade'){mode=route;arcade()}
   else if(route==='night-play'){mode=route;nightPlayer(last)}
@@ -1308,13 +1368,13 @@ addEventListener('keydown',e=>{
   }
   if(e.key==='Escape'){
     if(profileOpen){profile(false);$('#profile').focus();return}
-    location.hash=mode==='study'?'night':mode==='night-play'?returnFromGame:'home';return;
+    location.hash=mode==='study'?chapters[chapterIndex].game:mode==='night-play'?returnFromGame:'home';return;
   }
   if(profileOpen)return;
 
   if(mode==='study'){
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      e.preventDefault();location.hash=chapterRoute(chapterIndex+(e.key==='ArrowRight'?1:-1));
+      e.preventDefault();location.hash=nextChapter(chapterIndex,e.key==='ArrowRight'?1:-1);
     }else if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();openChart()}
     return;
   }
