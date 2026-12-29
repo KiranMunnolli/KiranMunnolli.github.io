@@ -300,7 +300,7 @@ body[data-mode=study] main{flex:1;display:flex}
 .burst-sheet b{width:6px;height:6px;border-radius:1px}
 .burst-sheet .tile{transition:none}
 .study{flex:1;display:flex;flex-direction:column;margin:clamp(92px,14svh,172px) var(--edge) clamp(88px,12svh,144px);--art:clamp(74px,min(7.2vw,11.3vh),144px)}
-.study-head,.chapter-tabs,.play-mini,.chapter-index,.chapter-page,.chapter-tab,.map-head,.map-tools,.map-tools>div,.map-tools button,.legend,.legend span{display:flex;align-items:center}
+.study-head,.chapter-tabs,.play-mini,.chapter-index,.chapter-page,.chapter-tab,.map-head,.map-tools,.map-tools>div,.map-tools button{display:flex;align-items:center}
 .study-head{justify-content:space-between;gap:20px}
 .chapter-tabs{gap:clamp(15px,1.7vw,32px);align-items:end;margin-left:-.4vw}
 .chapter-tab{flex-direction:column;gap:clamp(12px,1.9vh,23px);width:calc(var(--art) + 1.15vw);color:#ced6e7;letter-spacing:-.02em;font-size:clamp(14px,1.18vw,23px);font-weight:400;white-space:nowrap;transform-origin:bottom left;border-radius:18px}
@@ -324,14 +324,6 @@ body[data-mode=study] main{flex:1;display:flex}
 .chapter-index i{display:block;width:4px;height:4px;background:#d3ddf4;border-radius:50%}
 .chapter-count{color:#bdc6da;font-variant-numeric:tabular-nums;margin-left:5px;padding-left:16px;border-left:1px solid #e1eaff42}
 #read-board{margin-top:clamp(24px,3.9vh,55px)}
-.reasoning{padding:0;margin:0;width:47.5%;list-style:none;display:grid;gap:clamp(21px,3vh,47px);--node-pad:clamp(17px,1.56vw,31px)}
-.reasoning li{display:flex;align-items:flex-start;position:relative;gap:clamp(13px,1.3vw,24px);padding:var(--node-pad);border-radius:clamp(17px,1.45vw,26px);background:linear-gradient(112deg,#202b44ee,#11192edb);border:1px solid #c8ddff30;box-shadow:inset 0 1px #fff1,0 8px 26px #03061617;--tone:#ffb7c6}
-.reasoning li:nth-child(2){--tone:#ffdd94}
-.reasoning li:nth-child(3){--tone:#a0f3c7}
-.reasoning .marker{width:clamp(32px,2.7vw,53px);aspect-ratio:1;flex-shrink:0;display:grid;place-items:center;border-radius:50%;font-weight:570;font-size:clamp(17px,1.5vw,28px);background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 30%,transparent)}
-.reasoning li:not(:last-child):after{content:'';position:absolute;left:calc(var(--node-pad) + clamp(16px,1.35vw,26.5px) - 5px);width:11px;top:100%;height:clamp(21px,3vh,47px);background:#dae6ff99;clip-path:polygon(44% 0,56% 0,56% 66%,100% 66%,50% 93%,0 66%,44% 66%)}
-.reasoning h2{font-weight:540;color:var(--tone);margin:0 0 5px;font-size:clamp(15px,1.13vw,22px);letter-spacing:-.014em}
-.reasoning p{line-height:1.39;letter-spacing:-.013em;color:#f2f6ff;font-size:clamp(16px,1.22vw,23px)}
 .chapter-next{color:#fff;font-weight:500}
 .chapter-next:hover{color:var(--accent)}
 .chapter-art img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
@@ -344,7 +336,7 @@ body[data-mode=study] main{flex:1;display:flex}
 .board-pages[data-count="2"]{grid-template-columns:1fr}
 @media(min-width:1001px){.board-pages:not([data-count="1"]) img{height:clamp(110px,19.5vh,330px)}.board-pages:not([data-count="1"]){margin-top:-2vh}}
 @media(max-width:1000px){.board-pages{width:100%}}
-@media(max-width:740px){[data-game=skeleton] .chapter-tab,[data-game=skeleton] .chapter-tab[aria-pressed=true]{width:19%;font-size:clamp(10px,2.75vw,14px)}[data-game=skeleton] .study{--art:clamp(44px,13vw,72px)}}
+@media(max-width:740px){[data-mode=study] .chapter-tab,[data-mode=study] .chapter-tab[aria-pressed=true]{width:19%;font-size:clamp(10px,2.75vw,14px)}[data-mode=study] .study{--art:clamp(44px,13vw,72px)}}
 body.reading-chart{overflow:hidden}
 #chart-reader{padding:0;overflow:hidden;width:min(1430px,93vw);height:min(1050px,92dvh);max-height:94dvh;max-width:none;background:#10182a;color:#fafbff;border:1px solid #a8bcd339;box-shadow:0 22px 135px #0009;--border:#c3d2e330}
 #chart-reader[open]{display:flex;flex-direction:column}
@@ -366,25 +358,19 @@ body.reading-chart{overflow:hidden}
 .branch-text ol{padding-left:22px}
 .branch-text li{padding-left:5px;margin:0 0 16px}
 .branch-text li::marker{color:var(--accent);font-weight:500}
-.legend{gap:12px 17px;flex-wrap:wrap;font-size:14px;margin-top:26px}
-.legend span{gap:7px}
-.legend i{width:13px;height:13px;border-radius:3px}
 .map-paper{min-height:0;min-width:0;display:flex;flex-direction:column}
 .map-viewport{position:relative;overflow:hidden;isolation:isolate;flex:1;background:radial-gradient(#95a9c620 .9px,transparent .9px) 0 0 / 16px 16px,#080f1e;touch-action:none;cursor:grab;outline-offset:-3px}
 .map-viewport:active{cursor:grabbing}
 .map-layer{position:absolute;left:50%;top:50%;width:max-content;transform-origin:center;pointer-events:none;user-select:none;overflow:hidden;border-radius:3px}
 .map-layer img{display:block;max-width:none}
-.branch-light{position:absolute;box-shadow:0 0 0 3px var(--accent),0 0 0 2500px #080f21ab;border-radius:12px}
 .map-tools{justify-content:space-between;border-top:1px solid var(--border);padding:9px 19px;color:#d9e3f3;font-size:14px}
 .map-tools button{gap:7px;justify-content:center;font-weight:480;min-height:40px;min-width:40px;font-size:22px;border-radius:10px}
 .map-tools button:disabled{opacity:.32;cursor:auto}
 .map-tools button svg{width:17px;height:17px}
-#map-source{font-size:clamp(11px,1vw,14px);padding:0 7px;text-decoration:underline;text-underline-offset:4px}
 #map-fit{font-size:15px;margin-left:15px;padding:0 9px}
 .map-tools output{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 @media(min-aspect-ratio:19/10) and (min-width:901px){
   .study{margin-top:max(88px,13vh);margin-bottom:max(70px,11vh)}
-  .reasoning{--node-pad:clamp(14px,2.3vh,29px)}
   .chapter-copy h1{font-size:8.3vh}
   .chapter-copy p{font-size:2.45vh}
   .chapter-page{padding-top:4vh}
@@ -392,17 +378,14 @@ body.reading-chart{overflow:hidden}
 @media(max-height:780px) and (min-width:901px){
   .study{margin-top:max(89px,13vh);margin-bottom:83px;--art:clamp(66px,10.45vh,90px)}
   .chapter-page{padding-top:30px}
-  .reasoning{--node-pad:clamp(14px,1.9vh,20px);gap:20px}
-  .reasoning li:not(:last-child):after{height:20px}
   .chapter-copy h1{font-size:min(4.6vw,8.4vh);margin:12px 0}
   .chapter-copy p{font-size:max(15px,min(1.55vw,2.46vh))}
-  .reasoning p{font-size:clamp(15px,1.18vw,18px)}
 }
 @media(max-width:900px){
   .study{margin-top:105px;margin-bottom:90px}
   .study-head{gap:10px}
   .chapter-page{display:grid;grid-template-columns:1fr;align-content:start;gap:30px}
-  .chapter-copy,.reasoning{width:100%}
+  .chapter-copy{width:100%}
   .chapter-copy h1{max-width:100%;font-size:clamp(37px,5.6vw,50px)}
   .chapter-copy p{max-width:61ch}
   .map-grid{display:flex;flex-direction:column}
@@ -413,7 +396,7 @@ body.reading-chart{overflow:hidden}
   .map-tools{padding:3px 12px;font-size:12px}
   #chart-reader{height:96dvh;max-height:96dvh;border-radius:20px}
   .map-outline h3{font-size:17px}.branch-select{margin:10px 0 14px;gap:6px}.branch-select button{font-size:13px;padding:8px 10px}.branch-text{padding-top:12px}
-  .branch-text p,.branch-text li{font-size:15px}.legend{margin-top:14px}.map-tools button{min-height:36px;min-width:36px}
+  .branch-text p,.branch-text li{font-size:15px}.map-tools button{min-height:36px;min-width:36px}
 }
 @media(max-width:740px){
   .study{margin:clamp(82px,11svh,100px) var(--edge) 83px;--art:clamp(49px,14.5vw,79px)}
@@ -428,11 +411,6 @@ body.reading-chart{overflow:hidden}
   .chapter-copy p{font-size:15px;line-height:1.46}
   #read-board{min-height:43px;margin-top:16px}
   .play-mini{position:absolute;top:auto;bottom:0;right:0;display:none}
-  .reasoning{--node-pad:14px;gap:18px}
-  .reasoning li{border-radius:16px;gap:12px}
-  .reasoning li:not(:last-child):after{height:18px}
-  .reasoning p{font-size:14px}.reasoning h2{font-size:14px;margin-bottom:3px}
-  .reasoning .marker{width:29px}
   .chapter-next{gap:6px}
   [data-game=night] .intro .btns{gap:9px}
   [data-game=night] .intro .btn{padding:0 14px;font-size:13px}
@@ -1016,19 +994,73 @@ const chapterPixels=[
 '.......####.........',
 '....................',
 '....................'
+],[
+'....................',
+'.......######.......',
+'...#####aaaa#####...',
+'...#ccc#aaaa#ccc#...',
+'...#ccc######ccc#...',
+'...#cccccccccccc#...',
+'...#caaccccccccc#...',
+'...#caacbbbbbbcc#...',
+'...#cccccccccccc#...',
+'...#caaccccccccc#...',
+'...#caacbbbbbbcc#...',
+'...#ccccccccccc#a...',
+'...#caaccccccc#a#...',
+'...#caacb#bbb#ac#...',
+'...#ccccca#c#acc#...',
+'...#cccccca#accc#...',
+'...#cccccccacccc#...',
+'...#cccccccccccc#...',
+'...##############...',
+'....................'
 ]];
 const chapterGlyph=(i)=>{
   if(chapters[i].icon)return '<img src="'+chapters[i].icon+'" alt="">';
-  const pal=[['#5d1e2b','#ed7049','#ffab6a','#fff3d8'],['#112445','#4190dd','#9bd8ff','#eefaff'],['#221645','#8668d6','#cdb1ff','#ffeacd'],['#0e353c','#34b08d','#82edc2','#ecfff5']][i];
+  const pal=[['#5d1e2b','#ed7049','#ffab6a','#fff3d8'],['#112445','#4190dd','#9bd8ff','#eefaff'],['#221645','#8668d6','#cdb1ff','#ffeacd'],['#0e353c','#34b08d','#82edc2','#ecfff5'],['#5a3511','#dd8a36','#ffc978','#fff4dc']][i];
   const paths=pal.map(()=>[]);
   chapterPixels[i].forEach((line,y)=>[...line].forEach((v,x)=>{const k='#abc'.indexOf(v);if(k>=0)paths[k].push('M'+x+' '+y+'h1v1h-1z')}));
   return '<svg width="80" height="80" viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">'+paths.map((p,k)=>'<path fill="'+pal[k]+'" d="'+p.join('')+'"/>').join('')+'</svg>';
 };
 
-const chapters=[{"key": "feel", "name": "How It Feels", "color": "#ffbd87", "dark": "#773429", "board": 14, "title": "The perfect pour", "desc": "Serving drinks is a break from looking for vampires. I wanted players to have a reason to try a trick pour, so I tied it to a bigger tip.", "steps": [["Problem", "The trick was so hard to see that even I struggled with it."], ["Playtest feedback", "In the survey, players said they loved pouring drinks."], ["Design decision", "Keep the pour. Offer the trick as an optional bonus a few times per shift."]], "branches": [["Player control", [49, 398, 160, 786], ["The game felt like it was playing itself.", "Let the player zoom in and judge whether a customer looks pale or normal.", "Give upgrades a purpose in that decision."]], ["Screen clutter", [168, 414, 274, 1099], ["Hover text covered the pour.", "Cut CCTV and modern technology from the screen.", "Teach one action at a time.", "Use a pixel-art guide based on me. Give the guide more room than a small dialogue box."]], ["Pouring for tips", [278, 430, 468, 938], ["Reward serving tricks with bigger tips.", "The trick was hard to see, even for me.", "Make it optional, with only a few chances per shift.", "Survey feedback showed that testers loved pouring."]], ["Length and tone", [470, 401, 667, 1190], ["Take the prototype toward a full game and add feedback to actions.", "What happens after six nights? Let players create their own stories.", "Use a newspaper to tell those stories. The idea still needed polish.", "Hunting vampires alone felt stressful. Give the player moments of excitement too."]]]}, {"key": "case", "name": "The Case", "color": "#95ccff", "dark": "#244e94", "board": 17, "title": "A file on the counter", "desc": "I wanted players to check their notes without losing sight of the customer. Where would a shopkeeper keep evidence close at hand?", "steps": [["Problem", "The notes took up space even when the file was closed."], ["Prototype", "I tried a floating window, then put a file sprite on the counter."], ["Decision", "Open the file as a two-page spread. Click a note to read it."]], "branches": [["The case file", [53, 369, 245, 1177], ["The notes were always on screen.", "Move them aside and open them on demand. Even closed notes still took up room.", "Try a file icon and a floating window.", "Put the file on the table as a sprite. Open it as a two-page spread.", "Some tips were getting cut off. Let players select a note to read it."]], ["Conversations", [260, 383, 361, 1011], ["Three lines of dialogue felt repetitive.", "Consider letting players type questions. An external AI key was a poor fit.", "Give each character a personality, backstory and vocabulary.", "Explore how they might react to silly questions or modern slang."]], ["Testing a suspect", [348, 400, 464, 751], ["Garlic on the side felt uninteresting.", "What if the customer could order blood soup?", "If the garlic soup runs out, how can the player still report someone?"]], ["The door and ID", [471, 371, 648, 817], ["Check IDs at the door and look for customers faking their age.", "The routine felt like a chore. Improve it or cut it.", "I dropped the idea of putting one player at the door and another at the bar."]], ["Consistent clues", [652, 389, 757, 835], ["A customer claimed to live with a wife while out with a boyfriend.", "A couple could claim to know nobody in town. Couples were missing gossip.", "Make the tiny details count. Relationships should shape what characters say."]]]}, {"key": "world", "name": "The World", "color": "#c6adff", "dark": "#483783", "board": 16, "title": "A town that remembers", "desc": "A customer you turned away might come back. What would it feel like if the next person through the door had already heard about it?", "steps": [["Idea", "Let customers gossip about who the player turned away."], ["Problem", "Everyone knew about Rose. That made the rumour feel scripted."], ["Design decision", "Only a few people should know each story. Now it matters who you ask."]], "branches": [["Rent and risk", [94, 416, 201, 910], ["Money was too easy to earn. Add rent for the shop.", "Serving vampires puts the shop’s licence at risk.", "The balance then swung too far. Revisit rent so survival feels possible."]], ["Hiring staff", [208, 430, 326, 1140], ["Interview bartenders before hiring them. An impostor could threaten the shop.", "Interview questions felt too similar to customer questions.", "Show what staff do and how much they earn.", "A standing character looked odd. Show hands and a face leaning into the scene."]], ["Town memory", [328, 407, 438, 893], ["A customer who was turned away could return.", "Let rumours travel. Someone might mention that you turned Jorg away.", "Everyone knew about Rose, which made the town feel less believable.", "Only a few people should know each story."]], ["The player’s secret", [442, 419, 714, 808], ["What if the shopkeeper is a vampire too?", "One path explores drinking blood to survive. Kills leave clues and missing people.", "Another explores hunger changing the player’s actions.", "A third asks whether a caught vampire might trade blood for silence."]]]}, {"key": "look", "name": "The Look", "color": "#8be5bf", "dark": "#195b52", "board": 15, "title": "Finding Shinzo’s voice", "desc": "Shinzo introduces the player to the shop. I wanted him to feel at home in the tavern, from his silhouette to the way he speaks.", "steps": [["Exploration", "I sketched a longer hairstyle for the guide."], ["Art direction", "I kept his original short hair and used a smirk instead of fangs."], ["Sound direction", "I chose low, slow, retro murmurs for his dialogue."]], "branches": [["Character design", [42, 333, 247, 870], ["Combine anime influences with pixel art.", "Vary outfits, chains, piercings and scarves.", "Think through small gestures, down to how a character holds a cigarette.", "Make couples easy to recognise. Keep the old-world feeling throughout."]], ["Shinzo, the guide", [250, 310, 414, 771], ["Try long hair, then return to the first short-haired design.", "Use retro murmurs instead of text-to-speech. Make them lower and slower.", "Keep the face human. Use a smirk rather than fangs."]], ["Visual direction", [420, 322, 763, 810], ["Neon felt generic. Explore chromatic effects and a VGA-inspired look.", "Use Papers, Please as a reference while developing a distinct style.", "Compare the browser and Unity builds. The browser shader looked closer to the target.", "The boxy effect still needed work to capture the intended VGA look."]]]}],chartArt=["assets/board-1.png","assets/board-2.png","assets/board-3.png","assets/board-4.png"];
-// Skeleton Game chapters show pages of the original Miro board as they are.
-chapters.forEach(c=>c.game='night');
-const boardPage=(name,file,size,note)=>({name,src:'assets/skeleton/'+file+'.webp',size,note});
+// Every chapter shows pages of the original Miro boards as they are.
+const boardFolder=folder=>(name,file,size,note)=>({name,src:'assets/'+folder+'/'+file+'.webp',size,note});
+const boardPage=boardFolder('skeleton'),nightPage=boardFolder('night');
+const chapters=[
+  {key:'feel',name:'How It Feels',color:'#ffbd87',dark:'#773429',title:"The perfect pour",
+    desc:"Serving drinks is a break from looking for vampires. I wanted players to have a reason to try a trick pour, so I tied it to a bigger tip.",
+    boards:[
+      nightPage('Brain dump','raw-feel',[918,1432],"My notes on how the game should feel. Pink is a problem I hit, yellow is an idea and green is what I went with. Testers loved the pour, so it stayed."),
+      nightPage('Game overview','overview',[2018,534],"The whole game on one page: what the player does, the design pillars and the numbers to keep an eye on."),
+      nightPage('One guest','moment',[2018,715],"From the knock at the door to the verdict at the bar. Serve them, turn them away or report them."),
+      nightPage('One night','night-loop',[2018,715],"Guests keep coming until dawn, or until one of the seven ways to lose ends the run.")]},
+  {key:'case',name:'The Case',color:'#95ccff',dark:'#244e94',title:"A file on the counter",
+    desc:"I wanted players to check their notes without losing sight of the customer. Where would a shopkeeper keep evidence close at hand?",
+    boards:[
+      nightPage('Brain dump','raw-case',[1011,1547],"The case file started as notes that were always on screen. It ended up as a file on the table that opens into two pages."),
+      nightPage('Investigation','signs',[2018,777],"Eleven signs of a vampire. Ten have a human look-alike, so no single sign is enough and a report needs two."),
+      nightPage('Six nights','nights',[2018,502],"Each night adds a sign or a twist, and the back office sells the tool to meet it."),
+      nightPage('Upgrades','upgrades',[2018,702],"Upgrades improve what the player can do. They never solve a case for them.")]},
+  {key:'world',name:'The World',color:'#c6adff',dark:'#483783',title:"A town that remembers",
+    desc:"A customer you turned away might come back. What would it feel like if the next person through the door had already heard about it?",
+    boards:[
+      nightPage('Brain dump','raw-world',[918,1363],"Money, staff, rumours and the twist that the player is a vampire too. At first everyone knew about Rose, so I made it only a few people."),
+      nightPage('The hunger','hunger',[2018,943],"Your own blood runs low every night. Feeding on a guest helps, but every witness and stain adds suspicion."),
+      nightPage('A town that remembers','town',[2018,787],"How you treat a resident tonight decides who walks in tomorrow and what they say. The Night Post reports it at dawn.")]},
+  {key:'look',name:'The Look',color:'#8be5bf',dark:'#195b52',title:"Finding Shinzo’s voice",
+    desc:"Shinzo introduces the player to the shop. I wanted him to feel at home in the tavern, from his silhouette to the way he speaks.",
+    boards:[
+      nightPage('Brain dump','raw-look',[1182,1340],"Characters, Shinzo and the VGA look, with the references I used and the versions I did not like."),
+      nightPage('The old-world tavern','tavern',[2018,608],"The guests looked Victorian but the bar was modern, so I moved the whole game to 1886."),
+      nightPage('The cast','cast',[2018,690],"12 hairstyles, 32 outfits and accessories that stack. Nothing a guest wears ever hides a clue."),
+      nightPage('The screens','screens',[2018,777],"Eight screens from the Unity build, in the order a night is played.")]},
+  {key:'decisions',name:'Decisions',color:'#ffcf7d',dark:'#6d4315',title:"What I changed and why",
+    desc:"Play felt overwhelming, so 15 signs became 11. Co-op added little to a slow, thoughtful game, so I removed it.",
+    boards:[
+      nightPage('Design decisions','decisions',[2018,773],"Nine problems, what I decided and how each one turned out."),
+      nightPage('How it is built','built',[2018,768],"The rules, the art pipeline and the automated checks, including bots that play all six nights.")]}
+].map(c=>({...c,game:'night'}));
 chapters.push(...[
   {key:'opening',name:'Opening',color:'#ffc27d',title:'The opening in 15 panels',
     desc:'The whole opening as stick figures. The storyboard sets the joke, the mission and the main rule: shoot the legs.',
@@ -1090,16 +1122,14 @@ function designNotes(i,last){
     <div class="chapter-tabs" role="group" aria-label="Design chapters">
     ${order.map(j=>`<button class="chapter-tab" data-chapter="${j}" aria-pressed="${i===j}" style="--ink:${chapters[j].color};--base:${chapters[j].dark}"><span class="chapter-art">${chapterGlyph(j)}</span><span>${chapters[j].name}</span></button>`).join('')}
     </div>
-    ${c.boards?`<button class="play-mini" id="watch-opening">${icon('play')}Watch opening</button>`:jump('Play Night Shop','night-play','play-mini','play')}</div>
+    ${c.game==='skeleton'?`<button class="play-mini" id="watch-opening">${icon('play')}Watch opening</button>`:jump('Play Night Shop','night-play','play-mini','play')}</div>
     <div class="chapter-page">
       <div class="chapter-copy">
         <div class="chapter-index"><span>${project.name}</span><i></i> Design process <span class="chapter-count">${polish(place)} / ${polish(order.length-1)}</span></div>
         <h1>${c.title}</h1><p>${c.desc}</p>
-        <button id="read-board" class="btn">${processSymbol}${c.boards?'Open Miro board':'View flowchart'}</button>
+        <button id="read-board" class="btn">${processSymbol}Open Miro board</button>
       </div>
-      ${c.boards?`<div class="board-pages" data-count="${c.boards.length}">${c.boards.map((b,j)=>`<button data-page="${j}" aria-label="Open ${b.name}"><img src="${b.src}" width="${b.size[0]}" height="${b.size[1]}" alt="Miro board page: ${b.name}"><span>${b.name}</span></button>`).join('')}</div>`:`<ol class="reasoning" aria-label="Design decisions">
-        ${c.steps.map(([name,detail],j)=>`<li><span class="marker" aria-hidden="true">${['?','↗','✓'][j]}</span><div><h2>${name}</h2><p>${detail}</p></div></li>`).join('')}
-      </ol>`}
+      <div class="board-pages" data-count="${c.boards.length}">${c.boards.map((b,j)=>`<button data-page="${j}" aria-label="Open ${b.name}"><img src="${b.src}" width="${b.size[0]}" height="${b.size[1]}" alt="Miro board page: ${b.name}"><span>${b.name}</span></button>`).join('')}</div>
     </div>
     </section>`;
   if(previousRow){
@@ -1120,11 +1150,11 @@ function designNotes(i,last){
   if(!reduced){
     const timing={duration:390,delay:wasOpen?0:350,easing:'ease-out',fill:'backwards'};
     $('.chapter-copy').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],timing);
-    content.querySelectorAll('.reasoning li,.board-pages button').forEach((el,j)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{...timing,delay:timing.delay+j*76}));
+    content.querySelectorAll('.board-pages button').forEach((el,j)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{...timing,delay:timing.delay+j*76}));
   }
   $('#read-board').onclick=()=>openChart();
   content.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openChart(Number(b.dataset.page)));
-  if(c.boards)$('#watch-opening').onclick=()=>playMovie(project);
+  if(c.game==='skeleton')$('#watch-opening').onclick=()=>playMovie(project);
   const row=$('.chapter-tabs');let x0=null;
   row.onpointerleave=()=>highlight(place);
   row.ontouchstart=e=>{x0=e.touches[0].clientX};
@@ -1133,70 +1163,35 @@ function designNotes(i,last){
 let boardResize;
 chartDialog.onclose=()=>{boardResize?.disconnect();document.body.classList.remove('reading-chart')};
 
-function makeFlowchart(c){
-  const pen=document.createElement('canvas').getContext('2d');
-  pen.font='500 20px Arial';
-  const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const width=c.branches.length*290+20,center=width/2;
-  const boxes=[],parts=[],colors=['#ffd3e9','#ffe694','#cbe5ff','#cdf1d9','#e1d8ff'];
-  const text=(x,y,label,size=20,weight=500)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" text-anchor="middle" fill="#142136">${esc(label)}</text>`;
-  const link=(x,y,h)=>`<path d="M${x} ${y}v${h-6}" stroke="#46566c" stroke-width="2"/><path d="M${x-5} ${y+h-9}h10l-5 9Z" fill="#46566c"/>`;
-  parts.push(text(center,40,c.name,28,700));
-  c.branches.forEach(([label,,steps],i)=>{
-    const x=155+i*290;
-    parts.push('<path d="M'+center+' 52V68H'+x+'" fill="none" stroke="#46566c" stroke-width="2"/>',link(x,68,26),
-      '<rect x="'+(x-130)+'" y="94" width="260" height="54" rx="12" fill="#fff" stroke="'+c.dark+'" stroke-width="2"/>',text(x,128,label,21,700));
-    let y=148;
-    steps.forEach((note,k)=>{
-      const lines=[''];
-      for(const word of note.split(/\s+/)){
-        const line=(lines.at(-1)+' '+word).trim();
-        if(pen.measureText(line).width>230)lines.push(word);
-        else lines[lines.length-1]=line;
-      }
-      const height=lines.length*25+30;
-      parts.push(link(x,y,32));y+=32;
-      parts.push('<rect x="'+(x-130)+'" y="'+y+'" width="260" height="'+height+'" rx="9" fill="'+colors[k%colors.length]+'"/>');
-      lines.forEach((line,n)=>parts.push(text(x,y+34+n*25,line)));
-      y+=height;
-    });
-    boxes.push([x-140,84,x+140,y+10]);
-  });
-  const height=Math.max(...boxes.map(b=>b[3]))+14;
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#fffdfa"/>'+parts.join('')+'</svg>';
-  return {url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),boxes};
-}
 function openChart(page=0){
   trackPortfolio('flowchart_open',{chapter_name:chapters[chapterIndex].name});
-  const c=chapters[chapterIndex],j=chapterIndex;
+  const c=chapters[chapterIndex];
   const boards=c.boards,game=projects.find(p=>p.key===c.game).name;
-  const diagram=boards?{url:boards[page].src}:makeFlowchart(c);
-  let chosen=-1,original=false;
-  const home=boards?page:-1;
+  let chosen=page;
   chartDialog.innerHTML=`<div class="map-head">
-      <div><span>${game}  /  ${boards?'Original Miro board':'Design process'}</span><h2 id="chart-name">${c.name}</h2></div>
-      <button class="round" aria-label="Close ${boards?'board':'flowchart'}" id="map-close">${icon('close')}</button>
+      <div><span>${game}  /  Original Miro board</span><h2 id="chart-name">${c.name}</h2></div>
+      <button class="round" aria-label="Close board" id="map-close">${icon('close')}</button>
     </div>
     <div class="map-grid">
     <aside class="map-outline">
-      <h3>${boards?'Board pages':'Follow a branch'}</h3>
-      <div class="branch-select" role="group" aria-label="${boards?'Board pages':'Chart branches'}">
-      ${boards?'':'<button data-branch="-1">Overview</button>'}${(boards?boards.map(b=>[b.name]):c.branches).map(([label],b)=>`<button data-branch="${b}">${label}</button>`).join('')}</div>
+      <h3>Board pages</h3>
+      <div class="branch-select" role="group" aria-label="Board pages">
+      ${boards.map((b,k)=>`<button data-branch="${k}">${b.name}</button>`).join('')}</div>
       <div class="branch-text" aria-live="polite"></div>
     </aside>
     <div class="map-paper">
-      <div class="map-viewport" tabindex="0" role="group" aria-label="${game} ${boards?'board':'flowchart'}. Use plus and minus to zoom and arrow keys to pan.">
-        <div class="map-layer"><img alt="${boards?'Miro board page: '+boards[page].name:'Night Shop flowchart for '+c.name+'. Select a branch for its text.'}" draggable="false" src="${diagram.url}"><div class="branch-light" aria-hidden="true" hidden></div></div>
+      <div class="map-viewport" tabindex="0" role="group" aria-label="${game} board. Use plus and minus to zoom and arrow keys to pan.">
+        <div class="map-layer"><img alt="Miro board page: ${boards[page].name}" draggable="false" src="${boards[page].src}"></div>
       </div>
       <div class="map-tools">
-        ${boards?'<span></span>':'<button id="map-source">Original board</button>'}<div>
+        <span></span><div>
         <button id="smaller" aria-label="Zoom out">−</button><output id="map-zoom"></output><button id="bigger" aria-label="Zoom in">+</button>
         <button id="map-fit" aria-label="Fit entire chart">${icon('full')} Fit</button></div>
       </div>
     </div>
     </div>`;
   const viewport=$('.map-viewport'),img=viewport.querySelector('img'),copy=$('.branch-text');
-  const light=$('.branch-light'),layer=$('.map-layer');
+  const layer=$('.map-layer');
   let scale=1,fit=1,dx=0,dy=0,dragging=null,motion;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function draw(){
@@ -1208,47 +1203,28 @@ function openChart(page=0){
     $('#smaller').disabled=scale<=fit+.001;
     $('#bigger').disabled=scale>=Math.max(3.5,fit*3)-.001;
   }
-  function locate(b,move=false){
+  function locate(move=false){
     if(!img.naturalWidth||!viewport.clientWidth)return;
     const previous=getComputedStyle(layer).transform;
     fit=Math.min((viewport.clientWidth-26)/img.naturalWidth,(viewport.clientHeight-25)/img.naturalHeight);
-    const branch=boards?null:c.branches[b];
-    light.hidden=!branch;
-    if(branch){
-      const [x1,y1,x2,y2]=original?branch[1]:diagram.boxes[b];
-      const width=x2-x1,height=y2-y1;
-      Object.assign(light.style,{left:x1+'px',top:y1+'px',width:width+'px',height:height+'px'});
-      scale=Math.max(fit,Math.min(2.3,(viewport.clientWidth-30)/width,(viewport.clientHeight-28)/height));
-      dx=(img.naturalWidth-x1-x2)*scale/2;
-      dy=(img.naturalHeight-y1-y2)*scale/2;
-    }else{scale=fit;dx=0;dy=0}
+    scale=fit;dx=0;dy=0;
     draw();
     if(!reduced&&move&&previous!=='none')motion=layer.animate([{transform:previous},{transform:getComputedStyle(layer).transform}],{duration:350,easing:'cubic-bezier(.2,.66,.3,1)'});
   }
   function read(b){
     chosen=b;
     chartDialog.querySelectorAll('[data-branch]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.branch)===b));
-    if(boards){
-      const shown=boards[b];
-      copy.innerHTML=`<h3>${shown.name}</h3><p>${shown.note}</p>`;
-      copy.parentElement.scrollTop=0;
-      if(img.getAttribute('src')!==shown.src){img.alt='Miro board page: '+shown.name;img.src=shown.src}else locate(b,true);
-      return;
-    }
-    const branch=c.branches[b];
-    copy.innerHTML=!branch&&!original?`<h3>Design flow</h3><p>Follow each column from top to bottom. Select a branch to zoom in, or open the original board to see the working notes.</p>`:branch?`<h3>${branch[0]}</h3><ol>${branch[2].map(line=>`<li>${line}</li>`).join('')}</ol>`:`<h3>My sketchbook</h3><p>These are my original working notes. Choose a branch to zoom in and read the ideas in order, including the ones I dropped.</p>
-      <div class="legend">${['Problem','Idea','Kept','Art & sound','Dropped'].map((k,l)=>`<span><i style="background:${['#ffb8e1','#ffe47e','#ceeb9a','#bcd9ff','#e9e8e5'][l]}"></i>${k}</span>`).join('')}</div>`;
-    const side=copy.parentElement;
-    side.scrollTop=0;
-    if(branch&&side.clientHeight<side.scrollHeight)side.scrollTop=Math.min(side.scrollHeight-side.clientHeight,side.querySelector('h3').offsetHeight+28);
-    locate(b,true);
+    const shown=boards[b];
+    copy.innerHTML=`<h3>${shown.name}</h3><p>${shown.note}</p>`;
+    copy.parentElement.scrollTop=0;
+    if(img.getAttribute('src')!==shown.src){img.alt='Miro board page: '+shown.name;img.src=shown.src}else locate(true);
   }
   function changeZoom(by,x=0,y=0){
     const next=clamp(scale*by,fit,Math.max(3.5,fit*3));
     dx=x+(dx-x)*next/scale;dy=y+(dy-y)*next/scale;scale=next;draw();
   }
   $('#map-close').onclick=()=>chartDialog.close();
-  $('#map-fit').onclick=()=>read(boards?chosen:home);
+  $('#map-fit').onclick=()=>read(chosen);
   $('#bigger').onclick=()=>changeZoom(1.35);
   $('#smaller').onclick=()=>changeZoom(1/1.35);
   chartDialog.querySelectorAll('[data-branch]').forEach(btn=>btn.onclick=()=>read(Number(btn.dataset.branch)));
@@ -1261,26 +1237,20 @@ function openChart(page=0){
   viewport.onpointerdown=e=>{if(!e.isPrimary)return;dragging=[e.clientX-dx,e.clientY-dy];viewport.setPointerCapture(e.pointerId)};
   viewport.onpointermove=e=>{if(!dragging||!e.isPrimary)return;dx=e.clientX-dragging[0];dy=e.clientY-dragging[1];draw()};
   viewport.onlostpointercapture=()=>{dragging=null};
-  viewport.ondblclick=()=>scale>fit+.01?read(boards?chosen:home):changeZoom(2);
+  viewport.ondblclick=()=>scale>fit+.01?read(chosen):changeZoom(2);
   viewport.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey)return;
     const delta={ArrowLeft:[55,0],ArrowRight:[-55,0],ArrowDown:[0,-55],ArrowUp:[0,55]}[e.key];
     if(delta){dx+=delta[0];dy+=delta[1];draw()}
     else if(['+','='].includes(e.key))changeZoom(1.35);
     else if(e.key==='-')changeZoom(1/1.35);
-    else if(e.key==='0')read(boards?chosen:home);else return;
+    else if(e.key==='0')read(chosen);else return;
     e.preventDefault();
   };
   document.body.classList.add('reading-chart');
-  chartDialog.showModal();read(home);chartDialog.scrollTop=0;
-  img.onload=()=>locate(chosen);
-  if(!boards)$('#map-source').onclick=()=>{
-    original=!original;
-    $('#map-source').textContent=original?'Clear diagram':'Original board';
-    img.src=original?chartArt[j]:diagram.url;
-    read(chosen);
-  };
-  boardResize=new ResizeObserver(()=>locate(chosen));boardResize.observe(viewport);
+  chartDialog.showModal();read(page);chartDialog.scrollTop=0;
+  img.onload=()=>locate();
+  boardResize=new ResizeObserver(()=>locate());boardResize.observe(viewport);
   if(!reduced)chartDialog.animate([{transform:'scale(.96)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:230,easing:'ease-out'});
 }
 
